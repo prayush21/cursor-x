@@ -61,7 +61,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "x-shadow.css"
+        "x-shadow.css",
+        "x-shadow-light.css"
       ],
       "matches": [
         "https://www.linkedin.com/*",

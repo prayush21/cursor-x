@@ -19,6 +19,7 @@
   const ROOT = document.documentElement;
   const ON = "lx-on";
   let enabled = true;
+  let light = false; // X's light theme instead of dark ("mode" in storage)
 
   /* ---------------------------------------------------------------- tokens */
   const X = {
@@ -36,43 +37,59 @@
     green: "#00ba7c",
     white: "#ffffff",
   };
-  // LinkedIn token value "light|dark"  ->  X colour.
+  // X's light theme ("Default" display): same roles, light values.
+  const X_LIGHT = {
+    bg: "#ffffff",
+    raised: "#f7f9f9",
+    text: "#0f1419",
+    text2: "#536471",
+    border: "#eff3f4",
+    borderStrong: "#cfd9de",
+    blue: "#1d9bf0",
+    blueHover: "#1a8cd8",
+    blueTint: "rgba(29,155,240,0.1)",
+    blueTint2: "rgba(29,155,240,0.2)",
+    hover: "rgba(15,20,25,0.1)",
+    green: "#00ba7c",
+    white: "#ffffff",
+  };
+  // LinkedIn token value "light|dark"  ->  X colour role.
   const PAIRS = {
-    "#fff|#1b1f23": X.bg, // card surface
-    "#f4f2ee|#000": X.bg, // page canvas
-    "#f4f2ee|#293037": X.raised,
-    "#000000e6|#ffffffe6": X.text, // primary text
-    "#1f1f1f|#e4e4e4": X.text,
-    "#000|#fff": X.text,
-    "#000000bf|#ffffffbf": X.text2, // icons / strong secondary
-    "#0009|#fff9": X.text2, // secondary text
-    "#666|#b2b2b2": X.text2,
-    "#666|#e4e4e4": X.text2,
-    "#8c8c8c33|#8c8c8c40": X.border, // dividers, card borders
-    "#8c8c8c4d|#8c8c8c59": X.border,
-    "#8c8c8c4d|#8c8c8c4d": X.border,
-    "#8c8c8c66|#8c8c8c73": X.borderStrong,
-    "#e4e4e4|#424242": X.border,
-    "#e4e4e4|#38434f": X.border,
-    "#f2f2f2|#424242": X.border,
-    "#e9e3dc|#38434f": X.border,
-    "#dde7f1|#38434f": X.border,
-    "#0000004d|#ffffff4d": X.borderStrong, // outline-button borders
-    "#00000073|#ffffff73": X.borderStrong,
-    "#8c8c8c1a|#8c8c8c26": X.hover, // hover fills
-    "#0a66c2|#71b7fb": X.blue, // brand / links / primary buttons
-    "#0a66c2|#aad6ff": X.blue,
-    "#0a66c2|#fff": X.blue,
-    "#004182|#aad6ff": X.blueHover,
-    "#378fe91a|#378fe926": X.blueTint,
-    "#378fe933|#378fe940": X.blueTint2,
-    "#fff|#000000e6": X.white, // text on primary buttons
-    "#cb112d|#fd93a3": X.blue, // notification badges (X uses blue)
-    "#01754f|#37c898": X.blue, // selected filter chips, "Open to" (X has no green UI)
-    "#fafafa|#2f2f2f": X.raised,
-    "#edf3f8|#293037": X.raised,
-    "#f8fafd|#293037": X.raised,
-    "#f6fbff|#293037": X.raised,
+    "#fff|#1b1f23": "bg", // card surface
+    "#f4f2ee|#000": "bg", // page canvas
+    "#f4f2ee|#293037": "raised",
+    "#000000e6|#ffffffe6": "text", // primary text
+    "#1f1f1f|#e4e4e4": "text",
+    "#000|#fff": "text",
+    "#000000bf|#ffffffbf": "text2", // icons / strong secondary
+    "#0009|#fff9": "text2", // secondary text
+    "#666|#b2b2b2": "text2",
+    "#666|#e4e4e4": "text2",
+    "#8c8c8c33|#8c8c8c40": "border", // dividers, card borders
+    "#8c8c8c4d|#8c8c8c59": "border",
+    "#8c8c8c4d|#8c8c8c4d": "border",
+    "#8c8c8c66|#8c8c8c73": "borderStrong",
+    "#e4e4e4|#424242": "border",
+    "#e4e4e4|#38434f": "border",
+    "#f2f2f2|#424242": "border",
+    "#e9e3dc|#38434f": "border",
+    "#dde7f1|#38434f": "border",
+    "#0000004d|#ffffff4d": "borderStrong", // outline-button borders
+    "#00000073|#ffffff73": "borderStrong",
+    "#8c8c8c1a|#8c8c8c26": "hover", // hover fills
+    "#0a66c2|#71b7fb": "blue", // brand / links / primary buttons
+    "#0a66c2|#aad6ff": "blue",
+    "#0a66c2|#fff": "blue",
+    "#004182|#aad6ff": "blueHover",
+    "#378fe91a|#378fe926": "blueTint",
+    "#378fe933|#378fe940": "blueTint2",
+    "#fff|#000000e6": "white", // text on primary buttons
+    "#cb112d|#fd93a3": "blue", // notification badges (X uses blue)
+    "#01754f|#37c898": "blue", // selected filter chips, "Open to" (X has no green UI)
+    "#fafafa|#2f2f2f": "raised",
+    "#edf3f8|#293037": "raised",
+    "#f8fafd|#293037": "raised",
+    "#f6fbff|#293037": "raised",
   };
 
   const norm = (s) => s.replace(/\s+/g, "").toLowerCase();
@@ -81,6 +98,9 @@
 
   function buildTokens() {
     if (!document.body) return false;
+    // Our own overrides hide LinkedIn's light-dark() values, so read with them off.
+    const prev = tokenStyle.textContent;
+    if (prev) tokenStyle.textContent = "";
     const cs = getComputedStyle(document.body);
     const out = [];
     for (let i = 0; i < cs.length; i++) {
@@ -89,9 +109,9 @@
       const m = /^light-dark\((.+),(.+)\)$/.exec(cs.getPropertyValue(name).trim());
       if (!m) continue;
       const hit = PAIRS[norm(m[1]) + "|" + norm(m[2])];
-      if (hit) out.push(`${name}:${hit}!important;`);
+      if (hit) out.push(`${name}:${(light ? X_LIGHT : X)[hit]}!important;`);
     }
-    if (!out.length) return false;
+    if (!out.length) { tokenStyle.textContent = prev; return false; }
     tokenStyle.textContent = `html.${ON} body{${out.join("")}}`;
     return true;
   }
@@ -542,7 +562,7 @@
   }
 
   const btnSeen = new WeakSet();
-  const swept = new WeakSet();
+  let swept = new WeakSet();
   function tagButtons(scope) {
     // Classify pill buttons by how LinkedIn painted them. The visible pill is
     // often the button's first <span>, so test the element and that child.
@@ -577,22 +597,23 @@
     return { l: (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255, a };
   };
   function sweep(scope) {
+    if (light) return; // LinkedIn's own light palette already matches; the net is for dark mode only
     const root = scope.nodeType === 1 ? scope : document.body;
     if (!root) return;
     const els = [root, ...root.querySelectorAll("div,section,ul,li,article,header,footer,aside,nav,span,p,h1,h2,h3,h4,a,form,main")];
-    const light = [], dark = [];
+    const lightEls = [], darkEls = [];
     for (const el of els) {
       if (swept.has(el)) continue;
       swept.add(el);
       if (el.closest("figure,video,iframe,svg,[data-lx-btn],[data-lx-keep],img")) continue;
       const cs = getComputedStyle(el);
       const bg = lum(cs.backgroundColor);
-      if (bg && bg.a > 0.5 && bg.l > 0.8 && el.offsetWidth > 24 && el.offsetHeight > 16 && !cs.backgroundImage.includes("url(")) light.push(el);
+      if (bg && bg.a > 0.5 && bg.l > 0.8 && el.offsetWidth > 24 && el.offsetHeight > 16 && !cs.backgroundImage.includes("url(")) lightEls.push(el);
       const fg = lum(cs.color);
-      if (fg && fg.a > 0.5 && fg.l < 0.25) dark.push(el);
+      if (fg && fg.a > 0.5 && fg.l < 0.25) darkEls.push(el);
     }
-    for (const el of light) el.dataset.lxLight = "1";
-    for (const el of dark) el.dataset.lxDark = "1";
+    for (const el of lightEls) el.dataset.lxLight = "1";
+    for (const el of darkEls) el.dataset.lxDark = "1";
   }
 
   // Feed tabs ("For you" / "Network"): role=button whose label reads "X, 1 of 2[, selected]".
@@ -910,10 +931,10 @@
 
 
   /* ----------------------------------------------------------- shadow root */
-  let shadowCss = "";
-  fetch(chrome.runtime.getURL("x-shadow.css"))
-    .then((r) => r.text())
-    .then((t) => { shadowCss = t; styleShadow(); })
+  let shadowDark = "", shadowLight = "", shadowCss = "";
+  const pickShadow = () => { shadowCss = shadowDark && (light ? shadowDark + shadowLight : shadowDark); };
+  Promise.all(["x-shadow.css", "x-shadow-light.css"].map((f) => fetch(chrome.runtime.getURL(f)).then((r) => r.text())))
+    .then(([d, l]) => { shadowDark = d; shadowLight = l; pickShadow(); styleShadow(); })
     .catch(() => {});
 
   function styleShadow() {
@@ -934,6 +955,18 @@
   }
 
   /* ---------------------------------------------------------------- switch */
+  function setMode(mode) {
+    const next = mode === "light";
+    if (next === light && ROOT.classList.contains("lx-light") === light) return;
+    light = next;
+    ROOT.classList.toggle("lx-light", light);
+    pickShadow();
+    // The safety-net sweep judged colours under the old mode: look again.
+    swept = new WeakSet();
+    document.querySelectorAll("[data-lx-light], [data-lx-dark]").forEach((el) => { delete el.dataset.lxLight; delete el.dataset.lxDark; });
+    if (enabled) { buildTokens(); styleShadow(); if (document.body) requestAnimationFrame(() => tagAll()); }
+  }
+
   function apply(on) {
     enabled = on !== false;
     ROOT.classList.toggle(ON, enabled);
@@ -948,10 +981,17 @@
   }
 
   apply(true); // default on, before first paint (avoids a white flash)
-  chrome.storage.sync.get({ enabled: true }, (v) => apply(v.enabled));
+  // The last mode is cached locally so a light page doesn't flash dark before storage answers.
+  try { if (localStorage.getItem("lxMode") === "light") setMode("light"); } catch (_) {}
+  chrome.storage.sync.get({ enabled: true, mode: "dark" }, (v) => { setMode(v.mode); apply(v.enabled); });
   chrome.storage.onChanged.addListener((c, a) => {
-    if (a === "sync" && c.enabled) apply(c.enabled.newValue);
+    if (a !== "sync") return;
+    if (c.mode) setMode(c.mode.newValue);
+    if (c.enabled) apply(c.enabled.newValue);
   });
+  const rememberMode = (m) => { try { localStorage.setItem("lxMode", m); } catch (_) {} };
+  chrome.storage.onChanged.addListener((c, a) => { if (a === "sync" && c.mode) rememberMode(c.mode.newValue); });
+  chrome.storage.sync.get({ mode: "dark" }, (v) => rememberMode(v.mode));
 
   // LinkedIn is a single-page app: keep tagging as it renders new content.
   let queued = false;

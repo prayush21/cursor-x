@@ -12,7 +12,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 version = sys.argv[1] if len(sys.argv) > 1 else None
 src, out = os.path.join(root, "extension"), os.path.join(root, "dist", "cursor-x")
 SHIP = ["manifest.json", "background.js", "content.js", "popup.html", "popup.js",
-        "x-theme.css", "x-legacy.css", "x-icons.css", "x-shadow.css",
+        "x-theme.css", "x-legacy.css", "x-icons.css", "x-shadow.css", "x-shadow-light.css",
         "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png"]
 
 shutil.rmtree(out, ignore_errors=True)

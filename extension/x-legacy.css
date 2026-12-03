@@ -31,6 +31,19 @@
 
 /* 0. Palette ---------------------------------------------------------------- */
 html.lx-on {
+  --lx-pill: #eff3f4;
+  --lx-pill-hover: #d7dbdc;
+  --lx-pill-text: #0f1419;
+  --lx-outline: #536471;
+  --lx-line2: #333639;
+  --lx-search: #202327;
+  --lx-card: #141414;
+  --lx-scroll: #3e4144;
+  --lx-danger-line: #67070f;
+  --lx-glass: rgba(0, 0, 0, .65);
+  --lx-pop-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px;
+  --lx-ink: #fff;
+  --lx-ink-on: #000;
   --lx-bg: #000000;
   --lx-bg-hover: #080808;
   --lx-bg-raised: #16181c;
@@ -74,7 +87,7 @@ html.lx-on [class*="theme--"] {
   --color-text-low-emphasis: var(--lx-text-2);
   --color-text-low-emphasis-shift: var(--lx-text-2);
   --color-text-secondary: var(--lx-text-2);
-  --color-text-disabled: #3e4144;
+  --color-text-disabled: var(--lx-scroll);
   --color-icon: var(--lx-text-2);
   --color-icon-active: var(--lx-text);
   --color-icon-nav: var(--lx-text);
@@ -141,7 +154,7 @@ html.lx-on time {
 html.lx-on ::selection { background: var(--lx-blue); color: var(--lx-white); }
 
 /* Thin dark scrollbars */
-html.lx-on * { scrollbar-color: #3e4144 transparent; scrollbar-width: thin; }
+html.lx-on * { scrollbar-color: var(--lx-scroll) transparent; scrollbar-width: thin; }
 
 /* 3. Top navigation ----------------------------------------------------------
    Slimmer, black, bordered underneath. Labels become small and gray so the
@@ -149,7 +162,7 @@ html.lx-on * { scrollbar-color: #3e4144 transparent; scrollbar-width: thin; }
 html.lx-on #global-nav,
 html.lx-on .global-nav,
 html.lx-on header[class*="global-nav"] {
-  background: rgba(0, 0, 0, 0.85) !important;
+  background: var(--lx-glass) !important;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--lx-border) !important;
@@ -449,16 +462,16 @@ html.lx-on .artdeco-button--primary.artdeco-button--disabled {
 /* Secondary (Follow / Connect): white outline pill, like X's Follow */
 html.lx-on .artdeco-button--secondary {
   background: var(--lx-white) !important;
-  color: #0f1419 !important;
+  color: var(--lx-pill-text) !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-html.lx-on .artdeco-button--secondary:hover { background: #d7dbdc !important; }
+html.lx-on .artdeco-button--secondary:hover { background: var(--lx-pill-hover) !important; }
 html.lx-on .artdeco-button--muted.artdeco-button--secondary,
 html.lx-on .artdeco-button--secondary.artdeco-button--muted {
   background: transparent !important;
   color: var(--lx-text) !important;
-  border: 1px solid #536471 !important;
+  border: 1px solid var(--lx-outline) !important;
 }
 /* Tertiary / icon buttons: transparent, subtle hover */
 html.lx-on .artdeco-button--tertiary,
@@ -479,14 +492,14 @@ html.lx-on .artdeco-pill,
 html.lx-on .search-reusables__filter-pill-button {
   background: transparent !important;
   color: var(--lx-text) !important;
-  border: 1px solid #536471 !important;
+  border: 1px solid var(--lx-outline) !important;
   border-radius: 9999px !important;
 }
 html.lx-on .artdeco-pill--selected,
 html.lx-on .artdeco-pill[aria-pressed="true"],
 html.lx-on .search-reusables__filter-pill-button[aria-pressed="true"] {
   background: var(--lx-text) !important;
-  color: #0f1419 !important;
+  color: var(--lx-pill-text) !important;
 }
 
 /* 9. Inputs and composer ---------------------------------------------------- */
@@ -562,7 +575,7 @@ html.lx-on [role="tooltip"] {
   color: var(--lx-text) !important;
   border: 0 !important;
   border-radius: 16px !important;
-  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+  box-shadow: var(--lx-pop-shadow) !important;
 }
 html.lx-on .artdeco-dropdown__item:hover,
 html.lx-on [role="menuitem"]:hover,
@@ -623,7 +636,7 @@ html.lx-on .msg-overlay-conversation-bubble {
   border: 1px solid var(--lx-border) !important;
   border-bottom: 0 !important;
   border-radius: 16px 16px 0 0 !important;
-  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+  box-shadow: var(--lx-pop-shadow) !important;
 }
 html.lx-on .msg-overlay-bubble-header__title,
 html.lx-on .msg-s-message-group__name { color: var(--lx-text) !important; font-weight: 700 !important; }
@@ -724,7 +737,7 @@ html.lx-on #global-nav .global-nav__primary-item > button {
   color: var(--lx-text) !important;
   border: 0 !important;
 }
-html.lx-on #global-nav .global-nav__primary-link:hover { background: rgba(231, 233, 234, .1) !important; }
+html.lx-on #global-nav .global-nav__primary-link:hover { background: var(--lx-hover) !important; }
 html.lx-on #global-nav .global-nav__primary-link::after,
 html.lx-on #global-nav .global-nav__primary-link::before { display: none !important; }
 html.lx-on #global-nav .global-nav__primary-link-text,
@@ -852,7 +865,7 @@ html.lx-on .msg-overlay-list-bubble .artdeco-pill--selected,
 html.lx-on .artdeco-pill--choice.artdeco-pill--selected,
 html.lx-on button[aria-pressed="true"].artdeco-pill {
   background: var(--lx-text) !important;
-  color: #0f1419 !important;
+  color: var(--lx-pill-text) !important;
   border-color: var(--lx-text) !important;
 }
 html.lx-on .scaffold-layout,
@@ -866,12 +879,12 @@ html.lx-on .scaffold-layout__inner { padding-left: 0 !important; }
 /* primary buttons -> X's white pill; the DM send button stays blue */
 html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn),
 html.lx-on .msg-conversations-container .artdeco-dropdown__trigger.artdeco-button--primary {
-  background: #eff3f4 !important;
-  color: #0f1419 !important;
+  background: var(--lx-pill) !important;
+  color: var(--lx-pill-text) !important;
   border: 0 !important;
 }
-html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn) * { color: #0f1419 !important; }
-html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn):hover { background: #d7dbdc !important; }
+html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn) * { color: var(--lx-pill-text) !important; }
+html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn):hover { background: var(--lx-pill-hover) !important; }
 
 /* Round 2 fixes for Messaging (runs inside LinkedIn's same-origin /preload/ iframe; needs all_frames) */
 html.lx-on .msg-conversations-container__convo-item-link--active,
@@ -880,12 +893,12 @@ html.lx-on .msg-conversation-listitem__link.active {
   box-shadow: inset -2px 0 0 var(--lx-blue) !important;
   border-right: 0 !important;
 }
-html.lx-on .msg-conversations-container__convo-item-link:hover { background: rgba(231,233,234,.03) !important; }
+html.lx-on .msg-conversations-container__convo-item-link:hover { background: var(--lx-row-hover) !important; }
 html.lx-on .msg-cross-pillar-inbox-filters-v3__all-filters .artdeco-button,
 html.lx-on .msg-cross-pillar-inbox-filters-v3__container .artdeco-dropdown__trigger.artdeco-button {
-  background: #eff3f4 !important; color: #0f1419 !important; border: 0 !important; border-radius: 9999px !important;
+  background: var(--lx-pill) !important; color: var(--lx-pill-text) !important; border: 0 !important; border-radius: 9999px !important;
 }
-html.lx-on .msg-cross-pillar-inbox-filters-v3__all-filters .artdeco-button * { color: #0f1419 !important; fill: #0f1419 !important; }
+html.lx-on .msg-cross-pillar-inbox-filters-v3__all-filters .artdeco-button * { color: var(--lx-pill-text) !important; fill: var(--lx-pill-text) !important; }
 html.lx-on .msg-form__msg-content-container--scrollable,
 html.lx-on .msg-form__msg-content-container {
   background: var(--lx-raised) !important; border-radius: 16px !important;
@@ -893,7 +906,7 @@ html.lx-on .msg-form__msg-content-container {
 html.lx-on .search-global-typeahead__search-icon-container,
 html.lx-on .search-global-typeahead__input,
 html.lx-on .search-global-typeahead__input--nile-background {
-  background: #202327 !important; border: 0 !important; box-shadow: none !important; color: var(--lx-text) !important;
+  background: var(--lx-search) !important; border: 0 !important; box-shadow: none !important; color: var(--lx-text) !important;
 }
 html.lx-on .search-global-typeahead__search-icon-container { border-radius: 9999px 0 0 9999px !important; color: var(--lx-text-2) !important; }
 html.lx-on .search-global-typeahead__input::placeholder { color: var(--lx-text-2) !important; }
@@ -935,7 +948,7 @@ html.lx-on .msg-s-event-listitem .msg-s-event-listitem__body * { color: #fff !im
 html.lx-on .msg-s-event-listitem--other p.msg-s-event-listitem__body,
 html.lx-on .msg-s-event-listitem--other .msg-s-event-listitem__body * { color: var(--lx-text) !important; }
 html.lx-on .msg-s-event-listitem--other .msg-s-event-listitem__body {
-  background: #2f3336 !important; color: var(--lx-text) !important;
+  background: var(--lx-border) !important; color: var(--lx-text) !important;
 }
 html.lx-on .msg-s-event-listitem__body a { color: inherit !important; text-decoration: underline !important; }
 html.lx-on #messaging .scaffold-layout__inner,
@@ -962,7 +975,7 @@ html.lx-on #global-nav .global-nav__branding-logo::before {
 }
 html.lx-on #global-nav .global-nav__branding-logo::after {
   content: "X"; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 5px;
-  background: #fff; color: #000; font: 900 18px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--lx-ink); color: var(--lx-ink-on); font: 900 18px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 @media (max-width: 1264px) {
   html.lx-on #global-nav .global-nav__branding-logo::before { display: none; }
@@ -974,6 +987,38 @@ html.lx-on #global-nav .global-nav__primary-item > :is(a, button) { height: 50px
 /* the account menu opens upward from the bottom of the rail, like X's */
 html.lx-on #global-nav .global-nav__me-content {
   top: auto !important; bottom: calc(100% + 8px) !important; left: 0 !important; max-height: 80vh !important; overflow-y: auto !important;
-  background: #000 !important; border-radius: 16px !important;
-  box-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px !important;
+  background: var(--lx-bg) !important; border-radius: 16px !important;
+  box-shadow: var(--lx-pop-shadow) !important;
 }
+
+
+/* Light mode (X's light theme): same rules, light values. content.js adds .lx-light. */
+html.lx-on.lx-light {
+  --lx-bg: #ffffff;
+  --lx-bg-hover: #f7f7f7;
+  --lx-bg-raised: #f7f9f9;
+  --lx-bg-raised-hover: #eff3f4;
+  --lx-raised: #f7f9f9;
+  --lx-text: #0f1419;
+  --lx-text-2: #536471;
+  --lx-border: #eff3f4;
+  --lx-hover: rgba(15, 20, 25, 0.1);
+  --lx-row-hover: rgba(0, 0, 0, 0.03);
+  --lx-pill: #0f1419;
+  --lx-pill-hover: #272c30;
+  --lx-pill-text: #ffffff;
+  --lx-outline: #cfd9de;
+  --lx-line2: #cfd9de;
+  --lx-search: #eff3f4;
+  --lx-card: #ffffff;
+  --lx-scroll: #cfd9de;
+  --lx-danger-line: #fdc9ce;
+  --lx-glass: rgba(255, 255, 255, .85);
+  --lx-pop-shadow: rgba(101, 119, 134, .2) 0 0 15px, rgba(101, 119, 134, .15) 0 0 3px 1px;
+  --lx-ink: #0f1419;
+  --lx-ink-on: #ffffff;
+  color-scheme: light !important;
+}
+html.lx-on.lx-light,
+html.lx-on.lx-light body,
+html.lx-on.lx-light body[data-color-scheme] { color-scheme: light !important; }

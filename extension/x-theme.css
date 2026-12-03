@@ -25,6 +25,19 @@
 
 /* 0. Palette ---------------------------------------------------------------- */
 html.lx-on {
+  --lx-pill: #eff3f4;
+  --lx-pill-hover: #d7dbdc;
+  --lx-pill-text: #0f1419;
+  --lx-outline: #536471;
+  --lx-line2: #333639;
+  --lx-search: #202327;
+  --lx-card: #141414;
+  --lx-scroll: #3e4144;
+  --lx-danger-line: #67070f;
+  --lx-glass: rgba(0, 0, 0, .65);
+  --lx-pop-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px;
+  --lx-ink: #fff;
+  --lx-ink-on: #000;
   --lx-bg: #000;
   --lx-raised: #16181c;
   --lx-text: #e7e9ea;
@@ -52,7 +65,7 @@ html.lx-on body :not(code):not(pre):not(kbd):not(samp) {
 }
 html.lx-on body { -webkit-font-smoothing: antialiased; }
 html.lx-on ::selection { background: rgba(29, 155, 240, .5); }
-html.lx-on { scrollbar-color: #3e4144 transparent; }
+html.lx-on { scrollbar-color: var(--lx-scroll) transparent; }
 
 /* 2. Left rail nav -----------------------------------------------------------
    LinkedIn's top bar becomes X's vertical icon rail on the left. */
@@ -419,7 +432,7 @@ html.lx-on [role="menu"],
 html.lx-on [role="listbox"] {
   background: var(--lx-bg) !important;
   border-radius: 16px !important;
-  box-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px !important;
+  box-shadow: var(--lx-pop-shadow) !important;
 }
 html.lx-on [role="dialog"] [data-testid="dialog-content"] {
   background: var(--lx-bg) !important;
@@ -511,7 +524,7 @@ html.lx-on [data-lx-post] [data-lx-part="counts"] {
   max-width: calc(100% - 80px) !important;
 }
 html.lx-on [data-lx-post] [data-lx-part="media"] {
-  border: 1px solid var(--lx-border) !important;
+  border: 1px solid var(--lx-media-line, var(--lx-border)) !important;
   border-radius: 16px !important;
   overflow: hidden !important;
   margin-top: 12px !important;
@@ -564,25 +577,25 @@ html.lx-on [data-testid="primary-nav"] nav {
    filled (LinkedIn blue)   -> X's white "Follow" pill
    outlined                 -> X's dark outline pill ("Edit profile") */
 html.lx-on [data-lx-btn="primary"] {
-  background: #eff3f4 !important;
-  color: #0f1419 !important;
+  background: var(--lx-pill) !important;
+  color: var(--lx-pill-text) !important;
   border: 1px solid transparent !important;
   border-radius: 9999px !important;
   font-weight: 700 !important;
   box-shadow: none !important;
 }
-html.lx-on [data-lx-btn="primary"] * { color: #0f1419 !important; font-weight: 700 !important; }
-html.lx-on [data-lx-btn="primary"]:hover { background: #d7dbdc !important; }
+html.lx-on [data-lx-btn="primary"] * { color: var(--lx-pill-text) !important; font-weight: 700 !important; }
+html.lx-on [data-lx-btn="primary"]:hover { background: var(--lx-pill-hover) !important; }
 html.lx-on [data-lx-btn="secondary"] {
   background: transparent !important;
   color: var(--lx-text) !important;
-  border: 1px solid #536471 !important;
+  border: 1px solid var(--lx-outline) !important;
   border-radius: 9999px !important;
   font-weight: 700 !important;
   box-shadow: none !important;
 }
 html.lx-on [data-lx-btn="secondary"] * { color: var(--lx-text) !important; font-weight: 700 !important; }
-html.lx-on [data-lx-btn="secondary"]:hover { background: rgba(231, 233, 234, .1) !important; }
+html.lx-on [data-lx-btn="secondary"]:hover { background: var(--lx-hover) !important; }
 html.lx-on [data-testid="primary-nav"] li { display: flex !important; justify-content: center !important; list-style: none !important; }
 @media (min-width: 1265px) {
   html.lx-on [data-testid="primary-nav"] li { justify-content: flex-start !important; }
@@ -674,7 +687,7 @@ html.lx-on [data-testid="primary-nav"] nav li img { width: 40px !important; heig
     height: 42px !important;
     padding: 0 16px 0 52px !important;
     border-radius: 9999px !important;
-    background: #202327 !important;
+    background: var(--lx-search) !important;
     border: 1px solid transparent !important;
     color: var(--lx-text) !important;
     font-size: 15px !important;
@@ -734,8 +747,8 @@ html.lx-on main button:is([aria-label*="next" i], [aria-label*="previous" i]) sv
 /* Profile: avatar ring black like X, no gap above the banner */
 html.lx-on main [id="com.linkedin.sdui.profile.card"]:first-child { margin-top: 0 !important; }
 html.lx-on main [id="com.linkedin.sdui.profile.card"] img[src*="profile-displayphoto"] {
-  box-shadow: 0 0 0 4px #000 !important;
-  border-color: #000 !important;
+  box-shadow: 0 0 0 4px var(--lx-bg) !important;
+  border-color: var(--lx-bg) !important;
 }
 html.lx-on [data-lx-card="main"] [data-lx-inner] { background: transparent !important; }
 
@@ -746,7 +759,7 @@ html.lx-on [data-lx-dark]:not([data-lx-btn]):not([data-lx-btn] *) { color: var(-
 /* 6d. Feed tabs ("For you" / "Network") as X's sticky timeline header */
 html.lx-on [data-lx-tabsbar] {
   position: sticky !important; top: 0 !important; z-index: 20 !important;
-  background: rgba(0,0,0,.65) !important; backdrop-filter: blur(12px) !important;
+  background: var(--lx-glass) !important; backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   border-bottom: 1px solid var(--lx-border, #2f3336) !important;
   margin: 0 !important; padding: 0 !important; height: 53px !important;
@@ -760,13 +773,13 @@ html.lx-on [data-lx-tab] {
   justify-content: center !important; height: 53px !important; position: relative !important;
   cursor: pointer !important; transition: background-color .2s !important;
 }
-html.lx-on [data-lx-tab]:hover { background: rgba(231,233,234,.1) !important; }
+html.lx-on [data-lx-tab]:hover { background: var(--lx-hover) !important; }
 html.lx-on [data-lx-tab] > div:not([id]) { border: 0 !important; padding: 0 !important; margin: 0 !important; height: auto !important; }
 html.lx-on [data-lx-tab] p {
   font-size: 15px !important; line-height: 20px !important; font-weight: 500 !important;
-  color: #71767b !important; margin: 0 !important; padding: 0 !important; overflow: visible !important;
+  color: var(--lx-text-2) !important; margin: 0 !important; padding: 0 !important; overflow: visible !important;
 }
-html.lx-on [data-lx-tab="on"] p { font-weight: 700 !important; color: #e7e9ea !important; }
+html.lx-on [data-lx-tab="on"] p { font-weight: 700 !important; color: var(--lx-text) !important; }
 html.lx-on [data-lx-tab="on"]::after {
   content: "" !important; position: absolute !important; bottom: 0 !important; left: 50% !important;
   transform: translateX(-50%) !important; width: 56px !important; height: 4px !important;
@@ -783,7 +796,7 @@ html.lx-on [data-lx-chips-wrap] {
 }
 html.lx-on [data-lx-chips-wrap]:not([data-lx-chips-wrap] [data-lx-chips-wrap]) {
   position: sticky !important; top: 0 !important; z-index: 20 !important;
-  background: rgba(0,0,0,.65) !important; backdrop-filter: blur(12px) !important;
+  background: var(--lx-glass) !important; backdrop-filter: blur(12px) !important;
   border-bottom: 1px solid var(--lx-border) !important;
 }
 html.lx-on [data-lx-chip] {
@@ -791,7 +804,7 @@ html.lx-on [data-lx-chip] {
   height: 53px !important; margin: 0 !important; padding: 0 !important; position: relative !important;
   background: transparent !important; border: 0 !important; border-radius: 0 !important; text-decoration: none !important;
 }
-html.lx-on [data-lx-chip]:hover { background: rgba(231,233,234,.1) !important; }
+html.lx-on [data-lx-chip]:hover { background: var(--lx-hover) !important; }
 html.lx-on [data-lx-chip] > div {
   display: flex !important; align-items: center !important; justify-content: center !important;
   width: 100% !important; height: 53px !important; position: relative !important;
@@ -818,14 +831,14 @@ html.lx-on #lx-postbtn {
   position: fixed !important; top: 420px; z-index: 50 !important; box-sizing: border-box !important;
   left: calc(var(--lx-rail-left) + 12px);
   width: 52px; height: 52px; padding: 0; border: 0; border-radius: 9999px; cursor: pointer;
-  background: #eff3f4 !important; color: #0f1419 !important;
+  background: var(--lx-pill) !important; color: var(--lx-pill-text) !important;
   font: 700 17px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   transition: background-color .2s;
 }
-html.lx-on #lx-postbtn:hover { background: #d7dbdc !important; }
+html.lx-on #lx-postbtn:hover { background: var(--lx-pill-hover) !important; }
 html.lx-on #lx-postbtn .lx-postbtn-label { display: none; }
 html.lx-on #lx-postbtn::before {
-  content: ""; width: 24px; height: 24px; background: #0f1419;
+  content: ""; width: 24px; height: 24px; background: var(--lx-pill-text);
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M23 3c-6.62-.1-10.38 2.421-13.05 6.03C7.29 12.61 6 17.331 6 22h2c0-1.007.07-2.012.19-3H12c4.1 0 7.48-3.082 7.94-7.054C22.79 10.147 23.17 6.359 23 3zm-7 8h-1.5v2H16c.63-.016 1.2-.08 1.72-.188C16.95 15.24 14.68 17 12 17H8.55c.57-2.512 1.57-4.851 3-6.78 2.16-2.912 5.29-4.911 9.45-5.187C20.95 8.079 19.9 11 16 11zM4 9V6H1V4h3V1h2v3h3v2H6v3H4z'/></svg>") center/contain no-repeat;
 }
 @media (min-width: 1265px) {
@@ -841,7 +854,7 @@ html.lx-on [data-lx-card="side"] figure { border-color: var(--lx-bg) !important;
 html.lx-on [data-lx-compose-row] {
   justify-content: flex-start !important; gap: 4px !important; padding-left: 64px !important;
 }
-html.lx-on #lx-postbtn .lx-postbtn-label { text-align: center !important; color: #0f1419 !important; font-size: 17px !important; font-weight: 700 !important; line-height: 20px !important; }
+html.lx-on #lx-postbtn .lx-postbtn-label { text-align: center !important; color: var(--lx-pill-text) !important; font-size: 17px !important; font-weight: 700 !important; line-height: 20px !important; }
 /* Modals (composer etc.): X's blue-gray backdrop and 16px rounded panel */
 html.lx-on dialog[open]::backdrop { background: rgba(91,112,131,.4) !important; }
 html.lx-on dialog[open] { border-radius: 16px !important; border: 0 !important; }
@@ -849,7 +862,7 @@ html.lx-on dialog[open] { border-radius: 16px !important; border: 0 !important; 
 /* 9. X post details (round 4) ------------------------------------------------
    Measured on x.com: content column starts 64px in (16 + 40 avatar + 8),
    action bar 20px tall with 12px above and below, icons 18.75px with a 34.75px
-   hover circle, counts 13px/16px #71767b with 4px before and 12px after,
+   hover circle, counts 13px/16px var(--lx-text-2) with 4px before and 12px after,
    reply / repost / like in equal slots, bookmark and share icon-only at right. */
 
 /* counts row folded into the bar: keep it in the DOM (screen readers and the
@@ -1030,7 +1043,7 @@ html.lx-on aside [data-lx-card="side"] :is(h2, h3) {
   font-size: 20px !important; line-height: 24px !important; font-weight: 800 !important; color: var(--lx-text) !important;
 }
 html.lx-on aside [data-lx-card="side"] :is(a, li, [role="button"]):not(:has([data-lx-card])) { transition: background-color .2s; }
-html.lx-on aside [data-lx-card="side"] :is(li, a[href]):hover { background-color: rgba(231,233,234,.03) !important; }
+html.lx-on aside [data-lx-card="side"] :is(li, a[href]):hover { background-color: var(--lx-row-hover) !important; }
 html.lx-on aside [data-lx-card="side"] li p:first-child,
 html.lx-on aside [data-lx-card="side"] li a > p:first-child { font-size: 15px !important; line-height: 20px !important; font-weight: 700 !important; color: var(--lx-text) !important; }
 html.lx-on aside [data-lx-card="side"] li p + p,
@@ -1057,7 +1070,7 @@ html.lx-on button:is([aria-label^="Follow "], [aria-label^="Unfollow "], [aria-l
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   height: 32px !important; min-height: 32px !important; min-width: 78px !important;
   padding: 0 16px !important; margin-top: 0 !important;
-  background: #eff3f4 !important; color: #0f1419 !important;
+  background: var(--lx-pill) !important; color: var(--lx-pill-text) !important;
   border: 1px solid transparent !important; border-radius: 9999px !important;
   box-shadow: none !important; cursor: pointer !important;
   font-size: 14px !important; line-height: 16px !important; font-weight: 700 !important;
@@ -1067,13 +1080,13 @@ html.lx-on button:is([aria-label^="Follow "], [aria-label^="Unfollow "], [aria-l
   background: none !important; padding: 0 !important; margin: 0 !important;
 }
 html.lx-on button:is([aria-label^="Follow "], [aria-label^="Unfollow "], [aria-label^="Following"]) svg { display: none !important; }
-html.lx-on button[aria-label^="Follow "]:hover { background: #d7dbdc !important; }
+html.lx-on button[aria-label^="Follow "]:hover { background: var(--lx-pill-hover) !important; }
 /* Already following: X's outlined pill, red on hover */
 html.lx-on button:is([aria-label^="Unfollow "], [aria-label^="Following"], [aria-label^="Follow "][aria-pressed="true"]) {
-  background: transparent !important; color: var(--lx-text, #e7e9ea) !important; border-color: #536471 !important;
+  background: transparent !important; color: var(--lx-text, #e7e9ea) !important; border-color: var(--lx-outline) !important;
 }
 html.lx-on button:is([aria-label^="Unfollow "], [aria-label^="Following"], [aria-label^="Follow "][aria-pressed="true"]):hover {
-  background: rgba(244, 33, 46, .1) !important; color: #f4212e !important; border-color: #67070f !important;
+  background: rgba(244, 33, 46, .1) !important; color: #f4212e !important; border-color: var(--lx-danger-line) !important;
 }
 
 /* 13. Feed fixes from the side-by-side compare loop (scripts/measure.js vs x.com)
@@ -1114,14 +1127,14 @@ html.lx-on [data-lx-post] [data-lx-part="header"] > [data-lx-avatar] { margin-bo
 html.lx-on [data-lx-post] button[aria-label^="Invite "][aria-label$=" to connect"] {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   height: 32px !important; min-height: 32px !important; min-width: 78px !important; padding: 0 16px !important; margin-top: 0 !important;
-  background: #eff3f4 !important; color: #0f1419 !important; border: 1px solid transparent !important; border-radius: 9999px !important;
+  background: var(--lx-pill) !important; color: var(--lx-pill-text) !important; border: 1px solid transparent !important; border-radius: 9999px !important;
   box-shadow: none !important; font-size: 14px !important; line-height: 16px !important; font-weight: 700 !important;
 }
 html.lx-on [data-lx-post] button[aria-label^="Invite "][aria-label$=" to connect"] * {
   color: inherit !important; font-size: 14px !important; line-height: 16px !important; font-weight: 700 !important; background: none !important; padding: 0 !important; margin: 0 !important;
 }
 html.lx-on [data-lx-post] button[aria-label^="Invite "][aria-label$=" to connect"] svg { display: none !important; }
-html.lx-on [data-lx-post] button[aria-label^="Invite "][aria-label$=" to connect"]:hover { background: #d7dbdc !important; }
+html.lx-on [data-lx-post] button[aria-label^="Invite "][aria-label$=" to connect"]:hover { background: var(--lx-pill-hover) !important; }
 /* link preview cards: the card's own 8px border would double up inside the media frame */
 html.lx-on [data-lx-post] [data-lx-part="media"] > a > div:first-child,
 html.lx-on [data-lx-post] [data-lx-part="media"] > div > a > div:first-child,
@@ -1243,7 +1256,7 @@ html.lx-on [data-lx-c-bar] > div > * > * { gap: 0 !important; }
   html.lx-on [data-lx-card]:has(> [data-lx-tabsbar]) { border-bottom: 0 !important; border-top: 0 !important; }
   html.lx-on [data-testid="mainFeed"] { padding-top: 0 !important; }
   html.lx-on [data-lx-tab] { background: transparent !important; }
-  html.lx-on [data-lx-tab]:hover { background: rgba(231, 233, 234, .1) !important; }
+  html.lx-on [data-lx-tab]:hover { background: var(--lx-hover) !important; }
 
   html.lx-on [data-lx-composer] { padding: 16px 16px 4px 16px !important; margin: 0 !important; }
   html.lx-on [data-lx-composer] > div { padding: 0 !important; margin: 0 !important; }
@@ -1285,15 +1298,15 @@ html:not(.lx-on) [data-lx-nav-extra], html:not(.lx-on) #lx-more-pop { display: n
   html.lx-on [data-lx-nav-extra="more"] button { background: transparent !important; border: 0 !important; cursor: pointer !important; color: var(--lx-text) !important; }
   html.lx-on #lx-more-pop {
     position: fixed !important; z-index: 9999 !important; min-width: 280px !important; padding: 0 !important; overflow: hidden !important;
-    background: #000 !important; border-radius: 16px !important;
-    box-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px !important;
+    background: var(--lx-bg) !important; border-radius: 16px !important;
+    box-shadow: var(--lx-pop-shadow) !important;
   }
   html.lx-on #lx-more-pop .lx-more-item {
     display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important;
     padding: 12px 16px !important; background: transparent !important; border: 0 !important; cursor: pointer !important;
     color: var(--lx-text) !important; text-decoration: none !important; font: 700 20px/24px -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; text-align: left !important;
   }
-  html.lx-on #lx-more-pop .lx-more-item:hover { background: rgba(231, 233, 234, .03) !important; }
+  html.lx-on #lx-more-pop .lx-more-item:hover { background: var(--lx-row-hover) !important; }
   html.lx-on #lx-more-pop .lx-more-item svg { width: 24px !important; height: 24px !important; flex: 0 0 24px !important; }
 }
 /* X's rail items are 50px pills stacked with no gap */
@@ -1308,20 +1321,20 @@ html:not(.lx-on) [data-lx-nav-extra], html:not(.lx-on) #lx-more-pop { display: n
 }
 
 /* 21. Right column against x.com's: 16px between cards, X's search pill (black with a
-   1px #333639 ring), card headers 12px 16px with 20px heavy titles, and news rows as
+   1px var(--lx-line2) ring), card headers 12px 16px with 20px heavy titles, and news rows as
    X's "Today's News": 15px bold white headline, 13px gray meta, 12px 16px rows. */
 @layer lx-important {
   html.lx-on aside div:has(> [data-lx-card="side"]),
   html.lx-on aside div:has(> div > [data-lx-card="side"]) { row-gap: 0 !important; gap: 0 !important; }
   html.lx-on input[placeholder*="looking for" i] { font-size: 15px !important; }
   html.lx-on div:has(> input[placeholder*="looking for" i]),
-  html.lx-on div:has(> div > input[placeholder*="looking for" i]) { background: #000 !important; }
+  html.lx-on div:has(> div > input[placeholder*="looking for" i]) { background: var(--lx-bg) !important; }
 
   html.lx-on aside [data-lx-card="side"] h2,
   html.lx-on aside [data-lx-card="side"] > div > div > div > div:first-child > p:only-of-type { font-size: 20px !important; line-height: 24px !important; font-weight: 800 !important; color: var(--lx-text) !important; }
 
   html.lx-on aside a[href*="/news/story/"] > div { padding: 12px 16px !important; }
-  html.lx-on aside a[href*="/news/story/"]:hover { background: rgba(255, 255, 255, .03) !important; text-decoration: none !important; }
+  html.lx-on aside a[href*="/news/story/"]:hover { background: var(--lx-row-hover) !important; text-decoration: none !important; }
   html.lx-on aside a[href*="/news/story/"] > div > div > p:first-child,
   html.lx-on aside a[href*="/news/story/"] > div > div > p:first-child * { font-size: 15px !important; line-height: 20px !important; font-weight: 700 !important; color: var(--lx-text) !important; }
   html.lx-on aside a[href*="/news/story/"] > div > div > div :is(p, span),
@@ -1329,20 +1342,20 @@ html:not(.lx-on) [data-lx-nav-extra], html:not(.lx-on) #lx-more-pop { display: n
   html.lx-on aside a[href*="/news/story/"] div div strong { font-weight: 700 !important; }
   html.lx-on aside a[href*="/news/"]:not([href*="/news/story/"]) { width: 100% !important; padding: 16px !important; margin: 0 !important; border-radius: 0 0 16px 16px !important; }
   html.lx-on aside a[href*="/news/"]:not([href*="/news/story/"]) * { font-size: 15px !important; line-height: 20px !important; font-weight: 400 !important; color: var(--lx-blue) !important; padding: 0 !important; background: none !important; }
-  html.lx-on aside a[href*="/news/"]:not([href*="/news/story/"]):hover { background: rgba(255, 255, 255, .03) !important; }
+  html.lx-on aside a[href*="/news/"]:not([href*="/news/story/"]):hover { background: var(--lx-row-hover) !important; }
   html.lx-on aside a[href*="/news/"]:not([href*="/news/story/"]) svg { display: none !important; }
 
   html.lx-on aside [data-lx-card="side"] a[href*="/me/profile-views"] p,
   html.lx-on aside [data-lx-card="side"] a[href*="/analytics/"] p { font-size: 15px !important; line-height: 20px !important; }
   html.lx-on aside [data-lx-card="side"] a[href*="/me/profile-views"]:hover,
   html.lx-on aside [data-lx-card="side"] a[href*="/analytics/"]:hover,
-  html.lx-on aside [data-lx-card="side"] a[href*="/premium/my-premium"]:hover { background: rgba(255, 255, 255, .03) !important; }
+  html.lx-on aside [data-lx-card="side"] a[href*="/premium/my-premium"]:hover { background: var(--lx-row-hover) !important; }
 }
 @layer lx-important {
   /* the page grid's 16px row gap plus the last card's 16px margin doubled the space */
   html.lx-on aside[aria-label="Sidebar"] { margin-bottom: -16px !important; }
   html.lx-on input[placeholder*="looking for" i] {
-    background: #000 !important; border: 1px solid #333639 !important; height: 44px !important; min-height: 44px !important;
+    background: var(--lx-bg) !important; border: 1px solid var(--lx-line2) !important; height: 44px !important; min-height: 44px !important;
   }
   html.lx-on input[placeholder*="looking for" i]:focus { border-color: var(--lx-blue) !important; box-shadow: inset 0 0 0 1px var(--lx-blue) !important; }
   html.lx-on aside [data-lx-card="side"] div:has(> p + button[aria-label="Info tooltip"]) { padding: 12px 16px !important; height: auto !important; }
@@ -1379,7 +1392,7 @@ html:not(.lx-on) [data-lx-nav-extra], html:not(.lx-on) #lx-more-pop { display: n
 /* 23. X's conversation line: author avatar down to the first reply (or your reply box) */
 html.lx-on [data-lx-post][data-lx-thread]::after {
   content: ""; position: absolute; left: var(--lx-th-left, 35px); top: var(--lx-th-top); height: var(--lx-th-h);
-  width: 2px; background: #333639; pointer-events: none; z-index: 1;
+  width: 2px; background: var(--lx-line2); pointer-events: none; z-index: 1;
 }
 
 /* 24. X's reply window: the post is lifted into a centred modal showing its author and text,
@@ -1392,14 +1405,14 @@ html:not(.lx-on) #lx-reply-backdrop, html:not(.lx-on) #lx-reply-close { display:
     display: flex !important; align-items: center !important; justify-content: center !important;
     background: transparent !important; border: 0 !important; color: var(--lx-text) !important; cursor: pointer !important;
   }
-  html.lx-on #lx-reply-close:hover { background: rgba(231, 233, 234, .1) !important; }
+  html.lx-on #lx-reply-close:hover { background: var(--lx-hover) !important; }
   html.lx-on [data-lx-post][data-lx-replying] {
     position: fixed !important; z-index: 10001 !important; top: 5vh !important; left: 50% !important; transform: translateX(-50%) !important;
     width: 600px !important; max-width: calc(100vw - 32px) !important; max-height: 90vh !important; overflow-y: auto !important;
-    background: #000 !important; border: 0 !important; border-radius: 16px !important; padding: 44px 0 0 !important; margin: 0 !important;
-    box-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px !important;
+    background: var(--lx-bg) !important; border: 0 !important; border-radius: 16px !important; padding: 44px 0 0 !important; margin: 0 !important;
+    box-shadow: var(--lx-pop-shadow) !important;
   }
-  html.lx-on [data-lx-post][data-lx-replying]:hover { background: #000 !important; }
+  html.lx-on [data-lx-post][data-lx-replying]:hover { background: var(--lx-bg) !important; }
   html.lx-on [data-lx-post][data-lx-replying] :is([data-lx-part="media"], [data-lx-part="counts"], [data-lx-bar], [data-lx-social],
     [data-lx-comments], [data-lx-c-more], [data-lx-c-sort], [data-lx-comment]) { display: none !important; }
   html.lx-on [data-lx-post][data-lx-replying] [data-lx-part="header"] button { display: none !important; }
@@ -1427,15 +1440,15 @@ html:not(.lx-on) #lx-reply-backdrop, html:not(.lx-on) #lx-reply-close { display:
   /* X's Reply pill: LinkedIn's "Comment" button once you type, a dimmed pill before that */
   html.lx-on [data-lx-replying] [data-lx-c-submit] {
     position: absolute !important; right: 16px !important; bottom: 12px !important; height: 36px !important; min-height: 36px !important;
-    padding: 0 16px !important; border-radius: 9999px !important; background: #eff3f4 !important; border: 0 !important; font-size: 0 !important;
+    padding: 0 16px !important; border-radius: 9999px !important; background: var(--lx-pill) !important; border: 0 !important; font-size: 0 !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important; z-index: 2 !important;
   }
   html.lx-on [data-lx-replying] [data-lx-c-submit] * { display: none !important; }
-  html.lx-on [data-lx-replying] [data-lx-c-submit]::after { content: "Reply"; font-size: 15px; line-height: 20px; font-weight: 700; color: #0f1419; }
-  html.lx-on [data-lx-replying] [data-lx-c-submit]:hover { background: #d7dbdc !important; }
+  html.lx-on [data-lx-replying] [data-lx-c-submit]::after { content: "Reply"; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--lx-pill-text); }
+  html.lx-on [data-lx-replying] [data-lx-c-submit]:hover { background: var(--lx-pill-hover) !important; }
   html.lx-on [data-lx-replying] [data-lx-compose]::after {
     content: "Reply"; position: absolute; right: 16px; bottom: 12px; height: 36px; padding: 0 16px; border-radius: 9999px;
-    background: #eff3f4; color: #0f1419; opacity: .5; font: 700 15px/36px -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--lx-pill); color: var(--lx-pill-text); opacity: .5; font: 700 15px/36px -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   html.lx-on [data-lx-replying] [data-lx-compose]:has([data-lx-c-submit])::after { display: none; }
   html.lx-on [data-lx-replying] [data-lx-compose] div:has(> button[aria-label="Show Emoji Picker"]) {
@@ -1458,8 +1471,8 @@ html:not(.lx-on) #lx-reply-backdrop, html:not(.lx-on) #lx-reply-close { display:
 /* 26. Profile hover card like X's: #141414 card on the black page, 16px corners, soft shadow */
 @layer lx-important {
   html.lx-on [data-floating-ui-portal] > [role="dialog"][data-floating-ui-focusable] {
-    background: #141414 !important; border: 0 !important; border-radius: 16px !important; overflow: hidden !important;
-    box-shadow: rgba(0, 0, 0, .5) 0 4px 12px 0, rgba(0, 0, 0, .35) 0 0 2px 0, rgba(255, 255, 255, .08) 0 0 0 1px !important;
+    background: var(--lx-card) !important; border: 0 !important; border-radius: 16px !important; overflow: hidden !important;
+    box-shadow: var(--lx-card-shadow, rgba(0, 0, 0, .5) 0 4px 12px 0, rgba(0, 0, 0, .35) 0 0 2px 0, rgba(255, 255, 255, .08) 0 0 0 1px) !important;
   }
   html.lx-on [data-floating-ui-portal] > [role="dialog"][data-floating-ui-focusable] :not(button, button *, a[role="button"], figure, img, svg, svg *) {
     background-color: transparent !important;
@@ -1473,7 +1486,7 @@ html:not(.lx-on) .lx-me, html:not(.lx-on) .lx-me-dots { display: none !important
     display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; height: 64px !important;
     padding: 12px !important; border-radius: 9999px !important; background: transparent !important; border: 0 !important; cursor: pointer !important;
   }
-  html.lx-on [data-lx-account] :is(button, a):has(> .lx-me):hover { background: rgba(231, 233, 234, .1) !important; }
+  html.lx-on [data-lx-account] :is(button, a):has(> .lx-me):hover { background: var(--lx-hover) !important; }
   html.lx-on [data-lx-account] :is(button, a):has(> .lx-me) > :not(.lx-me):not(.lx-me-dots):not(img):not(figure):not(:has(figure, img)) { display: none !important; }
   html.lx-on [data-lx-account] .global-nav__primary-link-text { display: none !important; }
   html.lx-on [data-lx-account] :is(figure, img) { width: 40px !important; height: 40px !important; min-width: 40px !important; border-radius: 9999px !important; object-fit: cover !important; }
@@ -1527,7 +1540,7 @@ html:not(.lx-on) .lx-me, html:not(.lx-on) .lx-me-dots { display: none !important
   }
   html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::after {
     content: "X" !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    width: 24px !important; height: 24px !important; border-radius: 5px !important; background: #fff !important; color: #000 !important;
+    width: 24px !important; height: 24px !important; border-radius: 5px !important; background: var(--lx-ink) !important; color: var(--lx-ink-on) !important;
     font: 900 18px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; letter-spacing: 0 !important;
   }
   @media (max-width: 1264px) {
@@ -1535,3 +1548,43 @@ html:not(.lx-on) .lx-me, html:not(.lx-on) .lx-me-dots { display: none !important
     html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::after { width: 30px !important; height: 30px !important; font-size: 22px !important; border-radius: 6px !important; }
   }
 }
+
+
+/* Light mode (X's light theme): same rules, light values. content.js adds .lx-light. */
+html.lx-on.lx-light {
+  --lx-bg: #ffffff;
+  --lx-bg-hover: #f7f7f7;
+  --lx-bg-raised: #f7f9f9;
+  --lx-bg-raised-hover: #eff3f4;
+  --lx-raised: #f7f9f9;
+  --lx-text: #0f1419;
+  --lx-text-2: #536471;
+  --lx-border: #eff3f4;
+  --lx-hover: rgba(15, 20, 25, 0.1);
+  --lx-row-hover: rgba(0, 0, 0, 0.03);
+  --lx-pill: #0f1419;
+  --lx-pill-hover: #272c30;
+  --lx-pill-text: #ffffff;
+  --lx-outline: #cfd9de;
+  --lx-line2: #cfd9de;
+  --lx-search: #eff3f4;
+  --lx-card: #ffffff;
+  --lx-scroll: #cfd9de;
+  --lx-danger-line: #fdc9ce;
+  --lx-glass: rgba(255, 255, 255, .85);
+  --lx-pop-shadow: rgba(101, 119, 134, .2) 0 0 15px, rgba(101, 119, 134, .15) 0 0 3px 1px;
+  --lx-ink: #0f1419;
+  --lx-ink-on: #ffffff;
+  --lx-media-line: #cfd9de;
+  --lx-card-shadow: rgba(101, 119, 134, .2) 0 0 15px, rgba(101, 119, 134, .15) 0 0 3px 1px;
+  color-scheme: light !important;
+}
+html.lx-on.lx-light,
+html.lx-on.lx-light body,
+html.lx-on.lx-light body[data-color-scheme] { color-scheme: light !important; }
+
+/* 32. The "... more" button covers the clipped last line with a solid fill. Keep that fill
+   equal to the post behind it, also while the post shows its hover tint. */
+html.lx-on [data-lx-post] [data-testid="expandable-text-button"] { background: var(--lx-bg) !important; }
+html.lx-on [data-lx-post]:hover [data-testid="expandable-text-button"] { background: var(--lx-row-hover-solid, #080808) !important; }
+html.lx-on.lx-light { --lx-row-hover-solid: #f7f7f7; }
