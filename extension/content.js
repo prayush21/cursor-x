@@ -981,17 +981,68 @@
   }
 
   apply(true); // default on, before first paint (avoids a white flash)
-  // The last mode is cached locally so a light page doesn't flash dark before storage answers.
+
+  /* ------------------------------------------------- follow LinkedIn's theme */
+  // "mode" in storage is "auto" (default: follow LinkedIn's Settings > Display > Dark mode),
+  // "dark" or "light". LinkedIn marks its resolved choice ("Device settings" already resolved
+  // against the OS) on <body data-color-scheme> in the new app and with
+  // html.theme--dark / theme--mercado-dark on legacy (Ember) pages. Only the page reads it; the Messaging
+  // iframe and the popup get it from storage.local "liScheme".
+  const TOP = window.top === window;
+  let userMode = "auto";
+  let ready = false; // storage answered: until then the cached lxMode stands
+  let liScheme = null;
+  try { liScheme = localStorage.getItem("lxLiScheme"); } catch (_) {}
+  const osScheme = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  function readLinkedIn() {
+    const v = document.body && document.body.getAttribute("data-color-scheme");
+    if (v === "dark" || v === "light") return v;
+    const c = ROOT.classList;
+    if (c.contains("theme--mercado-dark") || c.contains("theme--dark")) return "dark";
+    if (c.contains("theme--mercado-light") || c.contains("theme--light")) return "light";
+    if (c.contains("artdeco") && document.body) return "light"; // legacy page with no dark class
+    return null;
+  }
+  function resolve() {
+    if (!ready) return;
+    const eff = userMode === "light" || userMode === "dark" ? userMode : liScheme || osScheme();
+    setMode(eff);
+    try { localStorage.setItem("lxMode", eff); } catch (_) {}
+  }
+  function detect() {
+    const s = readLinkedIn();
+    if (!s || s === liScheme) return;
+    liScheme = s;
+    try { localStorage.setItem("lxLiScheme", s); } catch (_) {}
+    chrome.storage.local.set({ liScheme: s });
+    resolve();
+  }
+  // The last resolved mode is cached locally so a light page doesn't flash dark before storage answers.
   try { if (localStorage.getItem("lxMode") === "light") setMode("light"); } catch (_) {}
-  chrome.storage.sync.get({ enabled: true, mode: "dark" }, (v) => { setMode(v.mode); apply(v.enabled); });
+  chrome.storage.sync.get({ enabled: true, mode: "auto" }, (v) => { userMode = v.mode; ready = true; resolve(); apply(v.enabled); });
   chrome.storage.onChanged.addListener((c, a) => {
-    if (a !== "sync") return;
-    if (c.mode) setMode(c.mode.newValue);
-    if (c.enabled) apply(c.enabled.newValue);
+    if (a === "sync" && c.mode) { userMode = c.mode.newValue || "auto"; resolve(); }
+    if (a === "sync" && c.enabled) apply(c.enabled.newValue);
+    if (a === "local" && c.liScheme && !TOP && c.liScheme.newValue !== liScheme) { liScheme = c.liScheme.newValue; resolve(); }
   });
-  const rememberMode = (m) => { try { localStorage.setItem("lxMode", m); } catch (_) {} };
-  chrome.storage.onChanged.addListener((c, a) => { if (a === "sync" && c.mode) rememberMode(c.mode.newValue); });
-  chrome.storage.sync.get({ mode: "dark" }, (v) => rememberMode(v.mode));
+  if (TOP) {
+    const watchBody = new MutationObserver(detect);
+    let watched = null;
+    const hookBody = () => {
+      if (document.body && document.body !== watched) {
+        watched = document.body;
+        watchBody.observe(watched, { attributes: true, attributeFilter: ["data-color-scheme"] });
+      }
+      detect();
+    };
+    new MutationObserver(hookBody).observe(ROOT, { attributes: true, attributeFilter: ["class"], childList: true });
+    hookBody();
+    document.addEventListener("DOMContentLoaded", hookBody);
+    // "Device settings": LinkedIn re-resolves when the OS flips; look again once it has.
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(() => { detect(); resolve(); }, 300));
+  } else {
+    chrome.storage.local.get({ liScheme: null }, (v) => { if (v.liScheme && v.liScheme !== liScheme) { liScheme = v.liScheme; resolve(); } });
+  }
 
   // LinkedIn is a single-page app: keep tagging as it renders new content.
   let queued = false;

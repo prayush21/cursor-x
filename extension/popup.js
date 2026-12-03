@@ -9,9 +9,18 @@ toggle.addEventListener("change", () => {
 });
 
 const modeBtns = [...document.querySelectorAll("[data-mode]")];
-const renderMode = (m) => modeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-chrome.storage.sync.get({ mode: "dark" }, ({ mode }) => renderMode(mode));
+const autoNote = document.getElementById("autoNote");
+let mode = "auto";
+let liScheme = null;
+const renderMode = () => {
+  modeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  autoNote.textContent = mode !== "auto" ? ""
+    : liScheme ? `Matching LinkedIn: ${liScheme === "light" ? "Light" : "Dark"}` : "Matches LinkedIn's Display setting";
+};
+chrome.storage.sync.get({ mode: "auto" }, (v) => { mode = v.mode; renderMode(); });
+chrome.storage.local.get({ liScheme: null }, (v) => { liScheme = v.liScheme; renderMode(); });
 modeBtns.forEach((b) => b.addEventListener("click", () => {
-  renderMode(b.dataset.mode);
-  chrome.storage.sync.set({ mode: b.dataset.mode });
+  mode = b.dataset.mode;
+  renderMode();
+  chrome.storage.sync.set({ mode });
 }));
