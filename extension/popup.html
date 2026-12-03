@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; width: 260px; background: #000; color: #e7e9ea;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { padding: 16px; }
+  h1 { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+  p { font-size: 13px; color: #71767b; margin: 0 0 16px; line-height: 1.4; }
+  p.note { font-size: 11px; margin-top: -10px; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid #2f3336; padding-top: 14px;
+  }
+  .row span { font-size: 15px; font-weight: 700; }
+  .switch { position: relative; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; cursor: pointer; border-radius: 9999px;
+    background: #333639; transition: background .15s;
+  }
+  .slider::before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+    border-radius: 50%; background: #fff; transition: transform .15s;
+  }
+  input:checked + .slider { background: #1d9bf0; }
+  input:checked + .slider::before { transform: translateX(20px); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cursor X</h1>
+    <p>Gives linkedin.com an X-style dark layout. Changes apply instantly to open tabs.</p><p class="note">Not affiliated with LinkedIn, X or xAI.</p>
+    <div class="row">
+      <span id="label">Theme on</span>
+      <label class="switch">
+        <input type="checkbox" id="toggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

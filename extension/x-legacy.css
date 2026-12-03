@@ -1,0 +1,979 @@
+/* ==========================================================================
+   LinkedIn X Theme: LEGACY pages
+   Some LinkedIn pages (Messaging, Jobs, settings, older views) still run the
+   old "Ember" app with readable class names (global-nav, artdeco-card,
+   msg-overlay...). These rules style those pages. x-theme.css covers the new app.
+   Every rule is scoped under html.lx-on so the popup toggle can switch the
+   whole theme off by removing one class.
+
+   LinkedIn's generated class names change often, so this file leans on:
+     1. LinkedIn's own design-token CSS variables (most robust; section 1)
+     2. Long-lived semantic classes (artdeco-*, scaffold-layout*, feed-shared-*)
+     3. Attributes: data-view-name, data-urn, aria-label, role
+   If something looks off after a LinkedIn update, find the element in
+   DevTools and add its selector to the matching section below.
+
+   Sections
+     0. Palette
+     1. LinkedIn design tokens -> X palette
+     2. Base page and typography
+     3. Top navigation
+     4. Layout and center column
+     5. Cards -> flat dividers
+     6. Posts
+     7. Reaction / action bar
+     8. Buttons (pills)
+     9. Inputs and composer
+    10. Menus, modals, popovers
+    11. Messaging overlay
+    12. Links, icons, misc
+   ========================================================================== */
+
+/* 0. Palette ---------------------------------------------------------------- */
+html.lx-on {
+  --lx-bg: #000000;
+  --lx-bg-hover: #080808;
+  --lx-bg-raised: #16181c;
+  --lx-bg-raised-hover: #1d1f23;
+  --lx-text: #e7e9ea;
+  --lx-text-2: #71767b;
+  --lx-border: #2f3336;
+  --lx-blue: #1d9bf0;
+  --lx-blue-hover: #1a8cd8;
+  --lx-blue-tint: rgba(29, 155, 240, 0.1);
+  --lx-white: #ffffff;
+  --lx-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --lx-feed-width: 600px;
+  color-scheme: dark;
+}
+
+/* 1. LinkedIn design tokens -> X palette ------------------------------------
+   LinkedIn's UI reads most colors from these variables. Remapping them
+   recolors many components we never target directly. */
+html.lx-on,
+html.lx-on body,
+html.lx-on .theme--light,
+html.lx-on .theme--dark,
+html.lx-on [class*="theme--"] {
+  --color-background-canvas: var(--lx-bg);
+  --color-background-canvas-tint: var(--lx-bg);
+  --color-background-container: var(--lx-bg);
+  --color-background-container-tint: var(--lx-bg-raised);
+  --color-background-container-dark-tint: var(--lx-bg-raised);
+  --color-background-scrim: rgba(91, 112, 131, 0.4);
+  --color-background-none-action-active: var(--lx-bg-raised);
+  --color-background-none-tint-hover: var(--lx-bg-raised);
+  --color-background-none-tint-active: var(--lx-bg-raised-hover);
+  --color-background-new: var(--lx-blue-tint);
+  --color-surface: var(--lx-bg);
+  --color-surface-tint: var(--lx-bg-raised);
+  --color-surface-new: var(--lx-blue-tint);
+  --color-text: var(--lx-text);
+  --color-text-solid: var(--lx-text);
+  --color-text-on-dark: var(--lx-text);
+  --color-text-low-emphasis: var(--lx-text-2);
+  --color-text-low-emphasis-shift: var(--lx-text-2);
+  --color-text-secondary: var(--lx-text-2);
+  --color-text-disabled: #3e4144;
+  --color-icon: var(--lx-text-2);
+  --color-icon-active: var(--lx-text);
+  --color-icon-nav: var(--lx-text);
+  --color-icon-nav-selected: var(--lx-text);
+  --color-border: var(--lx-border);
+  --color-border-faint: var(--lx-border);
+  --color-border-low-emphasis: var(--lx-border);
+  --color-divider: var(--lx-border);
+  --color-action: var(--lx-blue);
+  --color-action-active: var(--lx-blue-hover);
+  --color-link: var(--lx-blue);
+  --color-link-visited: var(--lx-blue);
+  --color-link-hover: var(--lx-blue);
+  --color-signal-positive: #00ba7c;
+  --color-signal-negative: #f4212e;
+  --voyager-color-background-card: var(--lx-bg);
+  --voyager-color-text: var(--lx-text);
+  --artdeco-reset-base-font-family: var(--lx-font);
+  --artdeco-typography-font-family: var(--lx-font);
+  --artdeco-reset-typography-font-family-sans: var(--lx-font);
+}
+
+/* 2. Base page and typography ----------------------------------------------- */
+html.lx-on,
+html.lx-on body,
+html.lx-on .application-outlet,
+html.lx-on .authentication-outlet,
+html.lx-on #main-content,
+html.lx-on .scaffold-layout,
+html.lx-on main {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+}
+
+html.lx-on body,
+html.lx-on button,
+html.lx-on input,
+html.lx-on textarea,
+html.lx-on select,
+html.lx-on h1, html.lx-on h2, html.lx-on h3, html.lx-on h4,
+html.lx-on [class*="t-"] {
+  font-family: var(--lx-font) !important;
+}
+
+html.lx-on body { -webkit-font-smoothing: antialiased; }
+
+html.lx-on .t-black,
+html.lx-on .t-black--light,
+html.lx-on .text-heading-small,
+html.lx-on .text-heading-medium,
+html.lx-on .text-heading-large,
+html.lx-on .text-body-small,
+html.lx-on .text-body-medium {
+  color: var(--lx-text) !important;
+}
+html.lx-on .t-black--light,
+html.lx-on .t-normal.t-black--light,
+html.lx-on .text-body-xsmall,
+html.lx-on .t-12,
+html.lx-on time {
+  color: var(--lx-text-2) !important;
+}
+
+html.lx-on ::selection { background: var(--lx-blue); color: var(--lx-white); }
+
+/* Thin dark scrollbars */
+html.lx-on * { scrollbar-color: #3e4144 transparent; scrollbar-width: thin; }
+
+/* 3. Top navigation ----------------------------------------------------------
+   Slimmer, black, bordered underneath. Labels become small and gray so the
+   icons read like X's left rail. */
+html.lx-on #global-nav,
+html.lx-on .global-nav,
+html.lx-on header[class*="global-nav"] {
+  background: rgba(0, 0, 0, 0.85) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--lx-border) !important;
+  box-shadow: none !important;
+  height: 48px !important;
+}
+html.lx-on .global-nav__content { height: 48px !important; }
+
+html.lx-on .global-nav__primary-link,
+html.lx-on .global-nav__primary-link-text,
+html.lx-on .global-nav__me-content,
+html.lx-on .global-nav a,
+html.lx-on .global-nav button {
+  color: var(--lx-text) !important;
+}
+html.lx-on .global-nav__primary-link-text {
+  font-size: 11px !important;
+  color: var(--lx-text-2) !important;
+}
+html.lx-on .global-nav__primary-link:hover .global-nav__primary-link-text,
+html.lx-on .global-nav__primary-link--active .global-nav__primary-link-text {
+  color: var(--lx-text) !important;
+}
+html.lx-on .global-nav__primary-link--active::after,
+html.lx-on .global-nav__primary-link--active::before {
+  /* LinkedIn's active underline -> X-blue dot-free bold state */
+  border-color: var(--lx-text) !important;
+  background: var(--lx-text) !important;
+}
+html.lx-on .global-nav__primary-link,
+html.lx-on .global-nav__primary-item > a,
+html.lx-on .global-nav__primary-item > button {
+  border-radius: 9999px !important;
+}
+html.lx-on .global-nav__primary-link:hover {
+  background: var(--lx-bg-raised) !important;
+}
+html.lx-on .global-nav__icon,
+html.lx-on .global-nav svg {
+  color: var(--lx-text) !important;
+  fill: currentColor !important;
+}
+/* Search box: X-style rounded dark field */
+html.lx-on .search-global-typeahead__input,
+html.lx-on #global-nav-typeahead input,
+html.lx-on input[role="combobox"][aria-label*="Search" i] {
+  background: var(--lx-bg-raised) !important;
+  color: var(--lx-text) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+html.lx-on .search-global-typeahead__input:focus,
+html.lx-on #global-nav-typeahead input:focus {
+  background: var(--lx-bg) !important;
+  border-color: var(--lx-blue) !important;
+}
+/* Notification counters -> X blue */
+html.lx-on .notification-badge,
+html.lx-on .notification-badge__count {
+  background: var(--lx-blue) !important;
+  color: var(--lx-white) !important;
+  border: 1px solid var(--lx-bg) !important;
+}
+
+/* 4. Layout and center column -----------------------------------------------
+   The feed column becomes a ~600px strip with vertical borders, like X. */
+html.lx-on .scaffold-layout__inner,
+html.lx-on .scaffold-layout__row {
+  background: var(--lx-bg) !important;
+}
+html.lx-on .scaffold-layout__main {
+  border-left: 1px solid var(--lx-border);
+  border-right: 1px solid var(--lx-border);
+  min-height: 100vh;
+}
+/* Home feed: cap the centre column at X's width */
+html.lx-on .scaffold-layout--reflow .scaffold-layout__main,
+html.lx-on main[aria-label*="feed" i],
+html.lx-on .scaffold-finite-scroll {
+  max-width: var(--lx-feed-width);
+}
+html.lx-on .scaffold-layout__sidebar,
+html.lx-on .scaffold-layout__aside {
+  background: var(--lx-bg) !important;
+}
+
+/* 5. Cards -> flat dividers --------------------------------------------------
+   Remove white floating cards, rounded corners and shadows everywhere. */
+html.lx-on .artdeco-card,
+html.lx-on section.artdeco-card,
+html.lx-on .feed-shared-update-v2,
+html.lx-on .feed-shared-card,
+html.lx-on .share-box-feed-entry__wrapper,
+html.lx-on .scaffold-layout__sidebar .artdeco-card,
+html.lx-on .scaffold-layout__aside .artdeco-card,
+html.lx-on .pv-top-card,
+html.lx-on .profile-card,
+html.lx-on [data-view-name="feed-full-update"],
+html.lx-on [data-view-name="profile-card"] {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--lx-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin-bottom: 0 !important;
+}
+/* Side-column cards keep a subtle X "panel" look (like X's right rail boxes) */
+html.lx-on .scaffold-layout__aside .artdeco-card,
+html.lx-on .scaffold-layout__sidebar .artdeco-card {
+  background: var(--lx-bg-raised) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  margin-bottom: 16px !important;
+  overflow: hidden;
+}
+html.lx-on .artdeco-card__header,
+html.lx-on .artdeco-card__actions,
+html.lx-on .artdeco-card__footer {
+  border-color: var(--lx-border) !important;
+  background: transparent !important;
+}
+/* Profile cover / background images get the same flat edge */
+html.lx-on .profile-background-image,
+html.lx-on .feed-identity-module__member-bg-image {
+  border-radius: 0 !important;
+}
+
+/* 6. Posts ---------------------------------------------------------------- */
+html.lx-on .feed-shared-update-v2,
+html.lx-on [data-urn^="urn:li:activity"],
+html.lx-on [data-id^="urn:li:activity"] {
+  transition: background-color .2s;
+}
+html.lx-on .feed-shared-update-v2:hover,
+html.lx-on [data-urn^="urn:li:activity"]:hover {
+  background: var(--lx-bg-hover) !important;
+}
+/* Author name bold white, meta gray */
+html.lx-on .update-components-actor__title,
+html.lx-on .update-components-actor__name,
+html.lx-on .feed-shared-actor__name {
+  color: var(--lx-text) !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+}
+html.lx-on .update-components-actor__description,
+html.lx-on .update-components-actor__sub-description,
+html.lx-on .update-components-header,
+html.lx-on .feed-shared-actor__description,
+html.lx-on .feed-shared-actor__sub-description {
+  color: var(--lx-text-2) !important;
+  font-size: 13px !important;
+}
+/* Post body text: 15px like X */
+html.lx-on .update-components-text,
+html.lx-on .feed-shared-update-v2__description,
+html.lx-on .feed-shared-text,
+html.lx-on .feed-shared-inline-show-more-text {
+  color: var(--lx-text) !important;
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+/* Avatars round like X */
+html.lx-on .update-components-actor__avatar img,
+html.lx-on .feed-shared-actor__avatar img,
+html.lx-on .EntityPhoto-circle-3,
+html.lx-on .EntityPhoto-circle-4,
+html.lx-on .presence-entity__image {
+  border-radius: 50% !important;
+}
+/* Media: rounded, bordered frame like X's attached images */
+html.lx-on .update-components-image,
+html.lx-on .update-components-linkedin-video,
+html.lx-on .update-components-article,
+html.lx-on .feed-shared-image,
+html.lx-on .feed-shared-article,
+html.lx-on .update-components-document__container {
+  border: 1px solid var(--lx-border) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: var(--lx-bg) !important;
+}
+html.lx-on .update-components-image,
+html.lx-on .update-components-linkedin-video,
+html.lx-on .update-components-article {
+  margin: 8px 16px 0 !important;
+}
+html.lx-on .update-components-article__title,
+html.lx-on .article-card__title {
+  color: var(--lx-text) !important;
+}
+/* "...more" and hashtags in X blue */
+html.lx-on .feed-shared-inline-show-more-text__see-more-less-toggle,
+html.lx-on .see-more,
+html.lx-on a[href*="/feed/hashtag/"],
+html.lx-on .update-components-text a {
+  color: var(--lx-blue) !important;
+  background: transparent !important;
+}
+/* Section dividers inside posts */
+html.lx-on .feed-shared-update-v2 hr,
+html.lx-on .update-v2-social-activity,
+html.lx-on .social-details-social-activity {
+  border-color: var(--lx-border) !important;
+}
+
+/* 7. Reaction / action bar --------------------------------------------------
+   Small gray icon buttons with X-style colored hover tints. */
+html.lx-on .social-details-social-counts,
+html.lx-on .social-details-social-counts__item,
+html.lx-on .social-details-social-counts__reactions-count,
+html.lx-on .social-details-social-counts__social-proof-text {
+  color: var(--lx-text-2) !important;
+  font-size: 13px !important;
+  border: 0 !important;
+}
+html.lx-on .feed-shared-social-action-bar,
+html.lx-on .feed-shared-social-actions {
+  border-top: 0 !important;
+  padding: 0 8px !important;
+  min-height: 36px !important;
+  justify-content: space-between !important;
+  max-width: 500px;
+}
+html.lx-on .feed-shared-social-action-bar button,
+html.lx-on .feed-shared-social-action-bar .artdeco-button,
+html.lx-on .social-actions-button,
+html.lx-on .react-button__trigger {
+  color: var(--lx-text-2) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+}
+html.lx-on .feed-shared-social-action-bar svg,
+html.lx-on .social-actions-button svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: currentColor !important;
+  color: currentColor !important;
+}
+/* Hover colors per action, in bar order: like, comment, repost, send */
+html.lx-on .feed-shared-social-action-bar > *:nth-child(1) button:hover,
+html.lx-on .react-button__trigger:hover {
+  color: #f91880 !important;
+  background: rgba(249, 24, 128, 0.1) !important;
+}
+html.lx-on .feed-shared-social-action-bar > *:nth-child(2) button:hover,
+html.lx-on button[aria-label*="Comment" i]:hover {
+  color: var(--lx-blue) !important;
+  background: var(--lx-blue-tint) !important;
+}
+html.lx-on .feed-shared-social-action-bar > *:nth-child(3) button:hover,
+html.lx-on button[aria-label*="Repost" i]:hover {
+  color: #00ba7c !important;
+  background: rgba(0, 186, 124, 0.1) !important;
+}
+html.lx-on .feed-shared-social-action-bar > *:nth-child(4) button:hover,
+html.lx-on button[aria-label*="Send" i]:hover {
+  color: var(--lx-blue) !important;
+  background: var(--lx-blue-tint) !important;
+}
+/* Already-liked state in X pink */
+html.lx-on .react-button__trigger[aria-pressed="true"],
+html.lx-on .react-button--active {
+  color: #f91880 !important;
+}
+
+/* 8. Buttons (pills) --------------------------------------------------------- */
+html.lx-on .artdeco-button,
+html.lx-on button.artdeco-button,
+html.lx-on a.artdeco-button {
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  font-family: var(--lx-font) !important;
+  transition: background-color .15s;
+}
+/* Primary: X blue fill */
+html.lx-on .artdeco-button--primary {
+  background: var(--lx-blue) !important;
+  color: var(--lx-white) !important;
+  border: 0 !important;
+}
+html.lx-on .artdeco-button--primary:hover { background: var(--lx-blue-hover) !important; }
+html.lx-on .artdeco-button--primary:disabled,
+html.lx-on .artdeco-button--primary.artdeco-button--disabled {
+  background: rgba(29, 155, 240, 0.5) !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Secondary (Follow / Connect): white outline pill, like X's Follow */
+html.lx-on .artdeco-button--secondary {
+  background: var(--lx-white) !important;
+  color: #0f1419 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html.lx-on .artdeco-button--secondary:hover { background: #d7dbdc !important; }
+html.lx-on .artdeco-button--muted.artdeco-button--secondary,
+html.lx-on .artdeco-button--secondary.artdeco-button--muted {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+  border: 1px solid #536471 !important;
+}
+/* Tertiary / icon buttons: transparent, subtle hover */
+html.lx-on .artdeco-button--tertiary,
+html.lx-on .artdeco-button--circle {
+  background: transparent !important;
+  color: var(--lx-text-2) !important;
+  border: 0 !important;
+}
+html.lx-on .artdeco-button--tertiary:hover,
+html.lx-on .artdeco-button--circle:hover {
+  background: var(--lx-bg-raised) !important;
+  color: var(--lx-text) !important;
+}
+html.lx-on .artdeco-button svg,
+html.lx-on .artdeco-button li-icon { color: currentColor !important; fill: currentColor !important; }
+/* Pill chips / filters */
+html.lx-on .artdeco-pill,
+html.lx-on .search-reusables__filter-pill-button {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+  border: 1px solid #536471 !important;
+  border-radius: 9999px !important;
+}
+html.lx-on .artdeco-pill--selected,
+html.lx-on .artdeco-pill[aria-pressed="true"],
+html.lx-on .search-reusables__filter-pill-button[aria-pressed="true"] {
+  background: var(--lx-text) !important;
+  color: #0f1419 !important;
+}
+
+/* 9. Inputs and composer ---------------------------------------------------- */
+html.lx-on input[type="text"],
+html.lx-on input[type="search"],
+html.lx-on input[type="email"],
+html.lx-on textarea,
+html.lx-on select,
+html.lx-on .ql-editor,
+html.lx-on [contenteditable="true"] {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+  caret-color: var(--lx-blue);
+}
+html.lx-on .ql-editor.ql-blank::before,
+html.lx-on ::placeholder {
+  color: var(--lx-text-2) !important;
+  font-style: normal !important;
+}
+/* "Start a post" box: X's "What is happening?!" look */
+html.lx-on .share-box-feed-entry__trigger,
+html.lx-on .share-box-feed-entry__top-bar button {
+  background: transparent !important;
+  color: var(--lx-text-2) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 20px !important;
+  font-weight: 400 !important;
+  text-align: left !important;
+}
+html.lx-on .share-box-feed-entry-toolbar__item,
+html.lx-on .share-box-feed-entry__wrapper .artdeco-button {
+  color: var(--lx-blue) !important;
+}
+html.lx-on .share-box-feed-entry__wrapper svg { color: var(--lx-blue) !important; fill: currentColor !important; }
+/* Comment box */
+html.lx-on .comments-comment-box__form,
+html.lx-on .comments-comment-texteditor,
+html.lx-on .comments-comment-box-comment__text-editor {
+  background: transparent !important;
+  border: 1px solid var(--lx-border) !important;
+  border-radius: 9999px !important;
+}
+html.lx-on .comments-comment-item,
+html.lx-on .comments-comment-entity,
+html.lx-on article.comments-comment-entity {
+  background: transparent !important;
+  border-top: 1px solid var(--lx-border);
+}
+html.lx-on .comments-comment-item__main-content,
+html.lx-on .comments-comment-item-content-body,
+html.lx-on .comments-comment-meta__description-title {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+}
+html.lx-on .comments-post-meta__name-text,
+html.lx-on .comments-comment-meta__description-title { font-weight: 700 !important; }
+
+/* 10. Menus, modals, popovers -------------------------------------------------
+   X uses black surfaces with a soft white glow instead of drop shadows. */
+html.lx-on .artdeco-dropdown__content,
+html.lx-on .artdeco-dropdown__content-inner,
+html.lx-on .artdeco-hoverable-content,
+html.lx-on .artdeco-hoverable-content__content,
+html.lx-on .artdeco-typeahead__results-list,
+html.lx-on .search-global-typeahead__overlay,
+html.lx-on .basic-typeahead__triggered-content,
+html.lx-on [role="menu"],
+html.lx-on [role="listbox"],
+html.lx-on [role="tooltip"] {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+}
+html.lx-on .artdeco-dropdown__item:hover,
+html.lx-on [role="menuitem"]:hover,
+html.lx-on [role="option"]:hover,
+html.lx-on [role="option"][aria-selected="true"] {
+  background: var(--lx-bg-hover) !important;
+}
+html.lx-on .artdeco-modal-overlay {
+  background: rgba(91, 112, 131, 0.4) !important;
+}
+html.lx-on .artdeco-modal,
+html.lx-on [role="dialog"] {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+html.lx-on .artdeco-modal__header,
+html.lx-on .artdeco-modal__content,
+html.lx-on .artdeco-modal__actionbar {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+}
+html.lx-on .artdeco-tabs,
+html.lx-on .artdeco-tablist {
+  background: var(--lx-bg) !important;
+  border-bottom: 1px solid var(--lx-border) !important;
+  box-shadow: none !important;
+}
+html.lx-on .artdeco-tab { color: var(--lx-text-2) !important; }
+html.lx-on .artdeco-tab.active,
+html.lx-on .artdeco-tab[aria-selected="true"] {
+  color: var(--lx-text) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 -4px 0 var(--lx-blue) !important;
+}
+html.lx-on .artdeco-toast-item {
+  background: var(--lx-blue) !important;
+  color: var(--lx-white) !important;
+  border-radius: 4px !important;
+}
+
+/* 11. Messaging overlay ----------------------------------------------------- */
+html.lx-on #msg-overlay,
+html.lx-on .msg-overlay-list-bubble,
+html.lx-on .msg-overlay-conversation-bubble,
+html.lx-on .msg-overlay-bubble-header,
+html.lx-on .msg-conversations-container,
+html.lx-on .msg-form,
+html.lx-on .msg-s-message-list {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+}
+html.lx-on .msg-overlay-list-bubble,
+html.lx-on .msg-overlay-conversation-bubble {
+  border: 1px solid var(--lx-border) !important;
+  border-bottom: 0 !important;
+  border-radius: 16px 16px 0 0 !important;
+  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+}
+html.lx-on .msg-overlay-bubble-header__title,
+html.lx-on .msg-s-message-group__name { color: var(--lx-text) !important; font-weight: 700 !important; }
+html.lx-on .msg-s-event-listitem__body {
+  color: var(--lx-text) !important;
+}
+html.lx-on .msg-conversation-listitem__link:hover,
+html.lx-on .msg-conversation-card:hover { background: var(--lx-bg-hover) !important; }
+
+/* 12. Links, icons, misc ----------------------------------------------------- */
+html.lx-on a:hover { text-decoration-color: var(--lx-text-2); }
+html.lx-on .app-aware-link:not(.artdeco-button):not([class*="actor"]),
+html.lx-on a.link-without-visited-state {
+  color: inherit;
+}
+html.lx-on .feed-shared-update-v2 a[href*="/in/"]:not([class*="actor"]):not([class*="avatar"]) {
+  color: var(--lx-blue) !important;
+}
+html.lx-on li-icon,
+html.lx-on svg[data-supported-dps] {
+  color: currentColor;
+}
+html.lx-on hr,
+html.lx-on .artdeco-divider {
+  border-color: var(--lx-border) !important;
+  background: var(--lx-border) !important;
+}
+/* Left identity card (profile summary) text */
+html.lx-on .feed-identity-module__actor-meta,
+html.lx-on .profile-card-name,
+html.lx-on .profile-card-headline { color: var(--lx-text) !important; }
+/* Footer */
+html.lx-on .global-footer,
+html.lx-on .global-footer-compact,
+html.lx-on footer {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text-2) !important;
+}
+html.lx-on .global-footer-compact a,
+html.lx-on footer a { color: var(--lx-text-2) !important; }
+/* Skeleton loaders: dark shimmer instead of light gray blocks */
+html.lx-on .feed-skeleton,
+html.lx-on [class*="skeleton"] {
+  background-color: var(--lx-bg-raised) !important;
+}
+
+/* ==========================================================================
+   Legacy pages, v2: same X layout as the new app (left rail, black panels)
+   ========================================================================== */
+html.lx-on { --lx-rail: 88px; --lx-rail-left: 0px; }
+@media (min-width: 1265px) { html.lx-on { --lx-rail: 275px; --lx-rail-left: calc((100vw - 1265px) / 2); } }
+
+html.lx-on #global-nav.global-nav {
+  position: fixed !important;
+  top: 0 !important; bottom: 0 !important;
+  left: var(--lx-rail-left) !important;
+  width: var(--lx-rail) !important;
+  height: 100vh !important;
+  background: var(--lx-bg) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 0 !important;
+  padding: 0 12px !important;
+  z-index: 50 !important;
+}
+html.lx-on #global-nav .global-nav__content {
+  height: 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+html.lx-on #global-nav .global-nav__nav,
+html.lx-on #global-nav .global-nav__primary-items {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+html.lx-on #global-nav .global-nav__primary-item { width: 100% !important; height: auto !important; }
+html.lx-on #global-nav .global-nav__primary-link,
+html.lx-on #global-nav .global-nav__primary-item > button {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 20px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 50px !important;
+  padding: 12px !important;
+  margin: 2px 0 !important;
+  border-radius: 9999px !important;
+  color: var(--lx-text) !important;
+  border: 0 !important;
+}
+html.lx-on #global-nav .global-nav__primary-link:hover { background: rgba(231, 233, 234, .1) !important; }
+html.lx-on #global-nav .global-nav__primary-link::after,
+html.lx-on #global-nav .global-nav__primary-link::before { display: none !important; }
+html.lx-on #global-nav .global-nav__primary-link-text,
+html.lx-on #global-nav .global-nav__me-content span {
+  font-size: 20px !important;
+  line-height: 24px !important;
+  color: var(--lx-text) !important;
+  font-weight: 400 !important;
+  white-space: nowrap !important;
+}
+html.lx-on #global-nav .global-nav__primary-link--active .global-nav__primary-link-text { font-weight: 700 !important; }
+html.lx-on #global-nav .global-nav__icon,
+html.lx-on #global-nav .global-nav__primary-link svg { width: 26.25px !important; height: 26.25px !important; color: var(--lx-text) !important; }
+html.lx-on #global-nav li-icon[type="caret-filled"],
+html.lx-on #global-nav .global-nav__primary-link svg[data-test-icon*="caret"] { display: none !important; }
+html.lx-on #global-nav .global-nav__branding { padding: 0 !important; margin: 0 0 4px !important; height: 50px !important; display: flex; align-items: center; }
+html.lx-on #global-nav .global-nav__branding svg,
+html.lx-on #global-nav .global-nav__logo svg { width: 30px !important; height: 30px !important; }
+html.lx-on #global-nav .global-nav__branding svg *,
+html.lx-on #global-nav .global-nav__logo svg * { display: none; }
+html.lx-on #global-nav .global-nav__branding-logo,
+html.lx-on #global-nav .global-nav__logo svg {
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M21.742 21.75l-7.563-11.179 7.056-8.321h-2.456l-5.691 6.714-4.54-6.714H2.359l7.29 10.776L2.25 21.75h2.456l6.035-7.118 4.818 7.118h6.191-.008zM7.739 3.818L18.81 20.182h-2.447L5.29 3.818h2.447z'/></svg>") center/contain no-repeat;
+  background-color: var(--lx-text) !important;
+}
+html.lx-on #global-nav .global-nav__primary-item--divider,
+html.lx-on #global-nav .global-nav__primary-item--divider ~ * { border: 0 !important; }
+/* search -> pill at top of the right column */
+html.lx-on #global-nav .search-global-typeahead,
+html.lx-on #global-nav #global-nav-search {
+  position: fixed !important;
+  top: 6px !important;
+  left: calc(var(--lx-rail-left) + var(--lx-rail) + 630px) !important;
+  width: 350px !important;
+  z-index: 60 !important;
+}
+@media (max-width: 1264px) {
+  html.lx-on #global-nav .global-nav__primary-link-text { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
+  html.lx-on #global-nav .global-nav__content { align-items: center !important; }
+  html.lx-on #global-nav .search-global-typeahead,
+  html.lx-on #global-nav #global-nav-search { left: auto !important; right: 16px !important; width: 260px !important; }
+}
+/* page content shifts right of the rail */
+html.lx-on .application-outlet {
+  padding-left: calc(var(--lx-rail-left) + var(--lx-rail)) !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+/* the authentication outlet sits inside the application outlet: don't pad twice */
+html.lx-on .authentication-outlet { padding-left: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
+html.lx-on .application-outlet .application-outlet { padding-left: 0 !important; }
+html.lx-on .global-alert-offset-top,
+html.lx-on .global-nav-offset { padding-top: 0 !important; margin-top: 0 !important; }
+html.lx-on .scaffold-layout { margin-top: 0 !important; padding-top: 0 !important; }
+html.lx-on .scaffold-layout__inner {
+  margin-left: 0 !important;
+  max-width: 990px !important;
+}
+
+/* Messaging page: X chat look (list | conversation in bordered columns) */
+html.lx-on .msg__list-detail,
+html.lx-on .scaffold-layout__list-detail,
+html.lx-on .msg-conversations-container,
+html.lx-on .msg-conversations-container__conversations-list,
+html.lx-on .msg-conversation-listitem,
+html.lx-on .msg-conversation-card,
+html.lx-on .msg-s-message-list-container,
+html.lx-on .msg-s-message-list,
+html.lx-on .msg-form,
+html.lx-on .msg-form__contenteditable,
+html.lx-on .msg-title-bar,
+html.lx-on .msg-thread,
+html.lx-on .scaffold-layout__list,
+html.lx-on .scaffold-layout__detail {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+  box-shadow: none !important;
+}
+html.lx-on .msg__list-detail,
+html.lx-on .scaffold-layout__list-detail {
+  border: 1px solid var(--lx-border) !important;
+  border-radius: 0 !important;
+  border-top: 0 !important;
+}
+html.lx-on .msg-conversation-listitem__link,
+html.lx-on .msg-conversation-card__content--selectable { border-color: var(--lx-border) !important; }
+html.lx-on .msg-conversations-container__convo-item--active .msg-conversation-listitem__link,
+html.lx-on .msg-conversation-listitem__link.active,
+html.lx-on .msg-conversation-card--active {
+  background: var(--lx-raised) !important;
+  border-right: 2px solid var(--lx-blue) !important;
+  box-shadow: none !important;
+}
+html.lx-on .msg-conversation-listitem__participant-names,
+html.lx-on .msg-conversation-card__participant-names { color: var(--lx-text) !important; font-weight: 700 !important; font-size: 15px !important; }
+html.lx-on .msg-conversation-card__message-snippet,
+html.lx-on .msg-conversation-listitem__time-stamp,
+html.lx-on .msg-conversation-card__time-stamp { color: var(--lx-text-2) !important; font-size: 15px !important; }
+/* message bubbles like X DMs: own = blue, others = dark gray */
+html.lx-on .msg-s-event-listitem__body {
+  color: var(--lx-text) !important;
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+html.lx-on .msg-s-message-group__name { color: var(--lx-text) !important; font-weight: 700 !important; }
+html.lx-on .msg-s-message-list__time-heading { color: var(--lx-text-2) !important; }
+html.lx-on .msg-form__contenteditable,
+html.lx-on .msg-form__msg-content-container {
+  background: var(--lx-raised) !important;
+  border-radius: 16px !important;
+  border: 0 !important;
+}
+html.lx-on .msg-form__send-button,
+html.lx-on .msg-form__send-btn {
+  background: var(--lx-blue) !important;
+  color: #fff !important;
+  border-radius: 9999px !important;
+}
+html.lx-on .msg-form__send-button:disabled,
+html.lx-on .msg-form__send-btn:disabled { opacity: .5 !important; }
+/* filter chips -> X's pill tabs */
+html.lx-on .msg-conversations-container .artdeco-pill--selected,
+html.lx-on .msg-overlay-list-bubble .artdeco-pill--selected,
+html.lx-on .artdeco-pill--choice.artdeco-pill--selected,
+html.lx-on button[aria-pressed="true"].artdeco-pill {
+  background: var(--lx-text) !important;
+  color: #0f1419 !important;
+  border-color: var(--lx-text) !important;
+}
+html.lx-on .scaffold-layout,
+html.lx-on .scaffold-layout__inner {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 990px !important;
+  width: auto !important;
+}
+html.lx-on .scaffold-layout__inner { padding-left: 0 !important; }
+/* primary buttons -> X's white pill; the DM send button stays blue */
+html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn),
+html.lx-on .msg-conversations-container .artdeco-dropdown__trigger.artdeco-button--primary {
+  background: #eff3f4 !important;
+  color: #0f1419 !important;
+  border: 0 !important;
+}
+html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn) * { color: #0f1419 !important; }
+html.lx-on .artdeco-button--primary:not(.msg-form__send-button):not(.msg-form__send-btn):hover { background: #d7dbdc !important; }
+
+/* Round 2 fixes for Messaging (runs inside LinkedIn's same-origin /preload/ iframe; needs all_frames) */
+html.lx-on .msg-conversations-container__convo-item-link--active,
+html.lx-on .msg-conversation-listitem__link.active {
+  background: var(--lx-raised) !important;
+  box-shadow: inset -2px 0 0 var(--lx-blue) !important;
+  border-right: 0 !important;
+}
+html.lx-on .msg-conversations-container__convo-item-link:hover { background: rgba(231,233,234,.03) !important; }
+html.lx-on .msg-cross-pillar-inbox-filters-v3__all-filters .artdeco-button,
+html.lx-on .msg-cross-pillar-inbox-filters-v3__container .artdeco-dropdown__trigger.artdeco-button {
+  background: #eff3f4 !important; color: #0f1419 !important; border: 0 !important; border-radius: 9999px !important;
+}
+html.lx-on .msg-cross-pillar-inbox-filters-v3__all-filters .artdeco-button * { color: #0f1419 !important; fill: #0f1419 !important; }
+html.lx-on .msg-form__msg-content-container--scrollable,
+html.lx-on .msg-form__msg-content-container {
+  background: var(--lx-raised) !important; border-radius: 16px !important;
+}
+html.lx-on .search-global-typeahead__search-icon-container,
+html.lx-on .search-global-typeahead__input,
+html.lx-on .search-global-typeahead__input--nile-background {
+  background: #202327 !important; border: 0 !important; box-shadow: none !important; color: var(--lx-text) !important;
+}
+html.lx-on .search-global-typeahead__search-icon-container { border-radius: 9999px 0 0 9999px !important; color: var(--lx-text-2) !important; }
+html.lx-on .search-global-typeahead__input::placeholder { color: var(--lx-text-2) !important; }
+html.lx-on .ad-banner-container { border: 1px solid var(--lx-border) !important; border-radius: 16px !important; overflow: hidden !important; }
+
+/* Legacy rail polish: account ("Me") at the bottom like X, no indent on For Business, 42px search pill */
+@media (min-width: 1265px) {
+  html.lx-on #global-nav .global-nav__me {
+    position: fixed !important; bottom: 12px !important;
+    left: calc(var(--lx-rail-left) + 12px) !important; width: 251px !important;
+  }
+}
+html.lx-on #global-nav .global-nav__primary-item--divider,
+html.lx-on #global-nav .global-nav__primary-item--divider * { padding-left: 0 !important; margin-left: 0 !important; }
+html.lx-on #global-nav .global-nav__primary-item--divider .global-nav__primary-link { padding-left: 12px !important; }
+html.lx-on #global-nav .search-global-typeahead,
+html.lx-on #global-nav .search-global-typeahead__typeahead,
+html.lx-on #global-nav .search-global-typeahead__input,
+html.lx-on #global-nav .search-global-typeahead__search-icon-container { height: 42px !important; }
+html.lx-on #global-nav .search-global-typeahead__input { border-radius: 0 9999px 9999px 0 !important; font-size: 15px !important; }
+/* Messaging: the search pill sits over the right column, which moves down to make room */
+@media (min-width: 1265px) {
+  html.lx-on:has(#messaging) #global-nav .search-global-typeahead {
+    left: calc(var(--lx-rail-left) + var(--lx-rail) + 690px) !important; width: 300px !important;
+  }
+}
+html.lx-on #messaging .scaffold-layout__aside { margin-top: 56px !important; }
+html.lx-on #global-nav .search-global-typeahead__search-icon-container * { background: transparent !important; }
+
+/* Messaging: X DM bubbles (own = blue, others = gray) */
+html.lx-on .msg-s-event-listitem__body {
+  display: inline-block !important; width: fit-content !important; max-width: 100% !important;
+  padding: 12px 16px !important; margin: 2px 0 !important;
+  border-radius: 22px 22px 22px 4px !important;
+  background: #1d9bf0 !important; color: #fff !important;
+}
+html.lx-on .msg-s-event-listitem p.msg-s-event-listitem__body,
+html.lx-on .msg-s-event-listitem .msg-s-event-listitem__body * { color: #fff !important; }
+html.lx-on .msg-s-event-listitem--other p.msg-s-event-listitem__body,
+html.lx-on .msg-s-event-listitem--other .msg-s-event-listitem__body * { color: var(--lx-text) !important; }
+html.lx-on .msg-s-event-listitem--other .msg-s-event-listitem__body {
+  background: #2f3336 !important; color: var(--lx-text) !important;
+}
+html.lx-on .msg-s-event-listitem__body a { color: inherit !important; text-decoration: underline !important; }
+html.lx-on #messaging .scaffold-layout__inner,
+html.lx-on #messaging .scaffold-layout__row,
+html.lx-on #messaging .scaffold-layout__list-detail-container { margin-top: 0 !important; padding-top: 0 !important; }
+
+/* Older pages (Saved items, Games, Events...): LinkedIn hides rail items that would not
+   fit its old top bar and lists them under an overflow "...". In X's vertical rail they all
+   fit, so show them and drop the overflow; the rail extras and More menu come from content.js.
+   The X logo becomes the same "Cursor X" wordmark as the new pages. */
+html.lx-on #global-nav .global-nav__primary-item--hidden,
+html.lx-on #global-nav .global-nav__primary-item--hidden * { visibility: visible !important; }
+html.lx-on #global-nav .global-nav__overflow-menu,
+html.lx-on #global-nav li[data-lx-nav-moved] { display: none !important; }
+html.lx-on #global-nav [data-lx-nav-extra] .lx-nav-icon { width: 26.25px !important; height: 26.25px !important; color: var(--lx-text) !important; }
+html.lx-on #global-nav .global-nav__branding-logo {
+  display: flex !important; align-items: center !important; width: auto !important; height: 50px !important;
+  -webkit-mask: none !important; mask: none !important; background: none !important; margin: 0 0 4px !important;
+}
+html.lx-on #global-nav .global-nav__branding-logo > * { display: none !important; }
+html.lx-on #global-nav .global-nav__branding-logo::before {
+  content: "Cursor"; color: var(--lx-text); white-space: nowrap; padding-left: 12px; margin-right: 3px;
+  font: 800 23px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing: -0.03em;
+}
+html.lx-on #global-nav .global-nav__branding-logo::after {
+  content: "X"; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 5px;
+  background: #fff; color: #000; font: 900 18px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (max-width: 1264px) {
+  html.lx-on #global-nav .global-nav__branding-logo::before { display: none; }
+  html.lx-on #global-nav .global-nav__branding-logo::after { width: 30px; height: 30px; font-size: 22px; border-radius: 6px; margin-left: 10px; }
+}
+
+html.lx-on #global-nav .global-nav__primary-item { margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+html.lx-on #global-nav .global-nav__primary-item > :is(a, button) { height: 50px !important; min-height: 50px !important; margin: 0 !important; }
+/* the account menu opens upward from the bottom of the rail, like X's */
+html.lx-on #global-nav .global-nav__me-content {
+  top: auto !important; bottom: calc(100% + 8px) !important; left: 0 !important; max-height: 80vh !important; overflow-y: auto !important;
+  background: #000 !important; border-radius: 16px !important;
+  box-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px !important;
+}

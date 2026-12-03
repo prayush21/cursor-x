@@ -1,0 +1,669 @@
+/* Applied inside LinkedIn's open shadow root (#interop-outlet), which holds the
+   legacy messaging overlay and dialogs that still use LinkedIn's old class names.
+   Generated from the v1 rules; content.js injects and removes it. */
+:host{color-scheme:dark}
+/* ==========================================================================
+   LinkedIn X Theme
+   Every rule is scoped under html.lx-on so the popup toggle can switch the
+   whole theme off by removing one class.
+
+   LinkedIn's generated class names change often, so this file leans on:
+     1. LinkedIn's own design-token CSS variables (most robust; section 1)
+     2. Long-lived semantic classes (artdeco-*, scaffold-layout*, feed-shared-*)
+     3. Attributes: data-view-name, data-urn, aria-label, role
+   If something looks off after a LinkedIn update, find the element in
+   DevTools and add its selector to the matching section below.
+
+   Sections
+     0. Palette
+     1. LinkedIn design tokens -> X palette
+     2. Base page and typography
+     3. Top navigation
+     4. Layout and center column
+     5. Cards -> flat dividers
+     6. Posts
+     7. Reaction / action bar
+     8. Buttons (pills)
+     9. Inputs and composer
+    10. Menus, modals, popovers
+    11. Messaging overlay
+    12. Links, icons, misc
+   ========================================================================== */
+
+/* 0. Palette ---------------------------------------------------------------- */
+:host {
+  --lx-bg: #000000;
+  --lx-bg-hover: #080808;
+  --lx-bg-raised: #16181c;
+  --lx-bg-raised-hover: #1d1f23;
+  --lx-text: #e7e9ea;
+  --lx-text-2: #71767b;
+  --lx-border: #2f3336;
+  --lx-blue: #1d9bf0;
+  --lx-blue-hover: #1a8cd8;
+  --lx-blue-tint: rgba(29, 155, 240, 0.1);
+  --lx-white: #ffffff;
+  --lx-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --lx-feed-width: 600px;
+  color-scheme: dark;
+}
+
+/* 1. LinkedIn design tokens -> X palette ------------------------------------
+   LinkedIn's UI reads most colors from these variables. Remapping them
+   recolors many components we never target directly. */
+:host,
+.theme--light,
+.theme--dark,
+[class*="theme--"] {
+  --color-background-canvas: var(--lx-bg);
+  --color-background-canvas-tint: var(--lx-bg);
+  --color-background-container: var(--lx-bg);
+  --color-background-container-tint: var(--lx-bg-raised);
+  --color-background-container-dark-tint: var(--lx-bg-raised);
+  --color-background-scrim: rgba(91, 112, 131, 0.4);
+  --color-background-none-action-active: var(--lx-bg-raised);
+  --color-background-none-tint-hover: var(--lx-bg-raised);
+  --color-background-none-tint-active: var(--lx-bg-raised-hover);
+  --color-background-new: var(--lx-blue-tint);
+  --color-surface: var(--lx-bg);
+  --color-surface-tint: var(--lx-bg-raised);
+  --color-surface-new: var(--lx-blue-tint);
+  --color-text: var(--lx-text);
+  --color-text-solid: var(--lx-text);
+  --color-text-on-dark: var(--lx-text);
+  --color-text-low-emphasis: var(--lx-text-2);
+  --color-text-low-emphasis-shift: var(--lx-text-2);
+  --color-text-secondary: var(--lx-text-2);
+  --color-text-disabled: #3e4144;
+  --color-icon: var(--lx-text-2);
+  --color-icon-active: var(--lx-text);
+  --color-icon-nav: var(--lx-text);
+  --color-icon-nav-selected: var(--lx-text);
+  --color-border: var(--lx-border);
+  --color-border-faint: var(--lx-border);
+  --color-border-low-emphasis: var(--lx-border);
+  --color-divider: var(--lx-border);
+  --color-action: var(--lx-blue);
+  --color-action-active: var(--lx-blue-hover);
+  --color-link: var(--lx-blue);
+  --color-link-visited: var(--lx-blue);
+  --color-link-hover: var(--lx-blue);
+  --color-signal-positive: #00ba7c;
+  --color-signal-negative: #f4212e;
+  --voyager-color-background-card: var(--lx-bg);
+  --voyager-color-text: var(--lx-text);
+  --artdeco-reset-base-font-family: var(--lx-font);
+  --artdeco-typography-font-family: var(--lx-font);
+  --artdeco-reset-typography-font-family-sans: var(--lx-font);
+}
+
+/* 2. Base page and typography ----------------------------------------------- */
+:host,
+.application-outlet,
+.authentication-outlet,
+#main-content,
+.scaffold-layout,
+:host main {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+}
+:host,
+button,
+input,
+textarea,
+select,
+h1,
+h2,
+h3,
+h4,
+[class*="t-"] {
+  font-family: var(--lx-font) !important;
+}
+:host { -webkit-font-smoothing: antialiased; }
+.t-black,
+.t-black--light,
+.text-heading-small,
+.text-heading-medium,
+.text-heading-large,
+.text-body-small,
+.text-body-medium {
+  color: var(--lx-text) !important;
+}
+.t-black--light,
+.t-normal.t-black--light,
+.text-body-xsmall,
+.t-12,
+time {
+  color: var(--lx-text-2) !important;
+}
+::selection { background: var(--lx-blue); color: var(--lx-white); }
+
+/* Thin dark scrollbars */
+* { scrollbar-color: #3e4144 transparent; scrollbar-width: thin; }
+
+/* 3. Top navigation ----------------------------------------------------------
+   Slimmer, black, bordered underneath. Labels become small and gray so the
+   icons read like X's left rail. */
+#global-nav,
+.global-nav,
+header[class*="global-nav"] {
+  background: rgba(0, 0, 0, 0.85) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--lx-border) !important;
+  box-shadow: none !important;
+  height: 48px !important;
+}
+.global-nav__content { height: 48px !important; }
+.global-nav__primary-link,
+.global-nav__primary-link-text,
+.global-nav__me-content,
+.global-nav a,
+.global-nav button {
+  color: var(--lx-text) !important;
+}
+.global-nav__primary-link-text {
+  font-size: 11px !important;
+  color: var(--lx-text-2) !important;
+}
+.global-nav__primary-link:hover .global-nav__primary-link-text,
+.global-nav__primary-link--active .global-nav__primary-link-text {
+  color: var(--lx-text) !important;
+}
+.global-nav__primary-link--active::after,
+.global-nav__primary-link--active::before {
+  /* LinkedIn's active underline -> X-blue dot-free bold state */
+  border-color: var(--lx-text) !important;
+  background: var(--lx-text) !important;
+}
+html.lx-on .global-nav__primary-link,
+html.lx-on .global-nav__primary-item > a,
+html.lx-on .global-nav__primary-item > button {
+  border-radius: 9999px !important;
+}
+html.lx-on .global-nav__primary-link:hover {
+  background: var(--lx-bg-raised) !important;
+}
+html.lx-on .global-nav__icon,
+html.lx-on .global-nav svg {
+  color: var(--lx-text) !important;
+  fill: currentColor !important;
+}
+/* Search box: X-style rounded dark field */
+.search-global-typeahead__input,
+#global-nav-typeahead input,
+input[role="combobox"][aria-label*="Search" i] {
+  background: var(--lx-bg-raised) !important;
+  color: var(--lx-text) !important;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+.search-global-typeahead__input:focus,
+#global-nav-typeahead input:focus {
+  background: var(--lx-bg) !important;
+  border-color: var(--lx-blue) !important;
+}
+/* Notification counters -> X blue */
+.notification-badge,
+.notification-badge__count {
+  background: var(--lx-blue) !important;
+  color: var(--lx-white) !important;
+  border: 1px solid var(--lx-bg) !important;
+}
+
+/* 4. Layout and center column -----------------------------------------------
+   The feed column becomes a ~600px strip with vertical borders, like X. */
+.scaffold-layout__inner,
+.scaffold-layout__row {
+  background: var(--lx-bg) !important;
+}
+.scaffold-layout__main {
+  border-left: 1px solid var(--lx-border);
+  border-right: 1px solid var(--lx-border);
+  min-height: 100vh;
+}
+/* Home feed: cap the centre column at X's width */
+.scaffold-layout--reflow .scaffold-layout__main,
+:host main[aria-label*="feed" i],
+.scaffold-finite-scroll {
+  max-width: var(--lx-feed-width);
+}
+.scaffold-layout__sidebar,
+.scaffold-layout__aside {
+  background: var(--lx-bg) !important;
+}
+
+/* 5. Cards -> flat dividers --------------------------------------------------
+   Remove white floating cards, rounded corners and shadows everywhere. */
+.artdeco-card,
+section.artdeco-card,
+.feed-shared-update-v2,
+.feed-shared-card,
+.share-box-feed-entry__wrapper,
+.scaffold-layout__sidebar .artdeco-card,
+.scaffold-layout__aside .artdeco-card,
+.pv-top-card,
+.profile-card,
+[data-view-name="feed-full-update"],
+[data-view-name="profile-card"] {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--lx-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin-bottom: 0 !important;
+}
+/* Side-column cards keep a subtle X "panel" look (like X's right rail boxes) */
+.scaffold-layout__aside .artdeco-card,
+.scaffold-layout__sidebar .artdeco-card {
+  background: var(--lx-bg-raised) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  margin-bottom: 16px !important;
+  overflow: hidden;
+}
+.artdeco-card__header,
+.artdeco-card__actions,
+.artdeco-card__footer {
+  border-color: var(--lx-border) !important;
+  background: transparent !important;
+}
+/* Profile cover / background images get the same flat edge */
+.profile-background-image,
+.feed-identity-module__member-bg-image {
+  border-radius: 0 !important;
+}
+
+/* 6. Posts ---------------------------------------------------------------- */
+.feed-shared-update-v2,
+[data-urn^="urn:li:activity"],
+[data-id^="urn:li:activity"] {
+  transition: background-color .2s;
+}
+.feed-shared-update-v2:hover,
+[data-urn^="urn:li:activity"]:hover {
+  background: var(--lx-bg-hover) !important;
+}
+/* Author name bold white, meta gray */
+.update-components-actor__title,
+.update-components-actor__name,
+.feed-shared-actor__name {
+  color: var(--lx-text) !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+}
+.update-components-actor__description,
+.update-components-actor__sub-description,
+.update-components-header,
+.feed-shared-actor__description,
+.feed-shared-actor__sub-description {
+  color: var(--lx-text-2) !important;
+  font-size: 13px !important;
+}
+/* Post body text: 15px like X */
+.update-components-text,
+.feed-shared-update-v2__description,
+.feed-shared-text,
+.feed-shared-inline-show-more-text {
+  color: var(--lx-text) !important;
+  font-size: 15px !important;
+  line-height: 20px !important;
+}
+/* Avatars round like X */
+.update-components-actor__avatar img,
+.feed-shared-actor__avatar img,
+.EntityPhoto-circle-3,
+.EntityPhoto-circle-4,
+.presence-entity__image {
+  border-radius: 50% !important;
+}
+/* Media: rounded, bordered frame like X's attached images */
+.update-components-image,
+.update-components-linkedin-video,
+.update-components-article,
+.feed-shared-image,
+.feed-shared-article,
+.update-components-document__container {
+  border: 1px solid var(--lx-border) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: var(--lx-bg) !important;
+}
+.update-components-image,
+.update-components-linkedin-video,
+.update-components-article {
+  margin: 8px 16px 0 !important;
+}
+.update-components-article__title,
+.article-card__title {
+  color: var(--lx-text) !important;
+}
+/* "...more" and hashtags in X blue */
+.feed-shared-inline-show-more-text__see-more-less-toggle,
+.see-more,
+a[href*="/feed/hashtag/"],
+.update-components-text a {
+  color: var(--lx-blue) !important;
+  background: transparent !important;
+}
+/* Section dividers inside posts */
+.feed-shared-update-v2 hr,
+.update-v2-social-activity,
+.social-details-social-activity {
+  border-color: var(--lx-border) !important;
+}
+
+/* 7. Reaction / action bar --------------------------------------------------
+   Small gray icon buttons with X-style colored hover tints. */
+.social-details-social-counts,
+.social-details-social-counts__item,
+.social-details-social-counts__reactions-count,
+.social-details-social-counts__social-proof-text {
+  color: var(--lx-text-2) !important;
+  font-size: 13px !important;
+  border: 0 !important;
+}
+.feed-shared-social-action-bar,
+.feed-shared-social-actions {
+  border-top: 0 !important;
+  padding: 0 8px !important;
+  min-height: 36px !important;
+  justify-content: space-between !important;
+  max-width: 500px;
+}
+.feed-shared-social-action-bar button,
+.feed-shared-social-action-bar .artdeco-button,
+.social-actions-button,
+.react-button__trigger {
+  color: var(--lx-text-2) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 9999px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+}
+.feed-shared-social-action-bar svg,
+.social-actions-button svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: currentColor !important;
+  color: currentColor !important;
+}
+/* Hover colors per action, in bar order: like, comment, repost, send */
+.feed-shared-social-action-bar > *:nth-child(1) button:hover,
+.react-button__trigger:hover {
+  color: #f91880 !important;
+  background: rgba(249, 24, 128, 0.1) !important;
+}
+.feed-shared-social-action-bar > *:nth-child(2) button:hover,
+button[aria-label*="Comment" i]:hover {
+  color: var(--lx-blue) !important;
+  background: var(--lx-blue-tint) !important;
+}
+.feed-shared-social-action-bar > *:nth-child(3) button:hover,
+button[aria-label*="Repost" i]:hover {
+  color: #00ba7c !important;
+  background: rgba(0, 186, 124, 0.1) !important;
+}
+.feed-shared-social-action-bar > *:nth-child(4) button:hover,
+button[aria-label*="Send" i]:hover {
+  color: var(--lx-blue) !important;
+  background: var(--lx-blue-tint) !important;
+}
+/* Already-liked state in X pink */
+.react-button__trigger[aria-pressed="true"],
+.react-button--active {
+  color: #f91880 !important;
+}
+
+/* 8. Buttons (pills) --------------------------------------------------------- */
+.artdeco-button,
+button.artdeco-button,
+a.artdeco-button {
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  font-family: var(--lx-font) !important;
+  transition: background-color .15s;
+}
+/* Primary: X blue fill */
+.artdeco-button--primary {
+  background: var(--lx-blue) !important;
+  color: var(--lx-white) !important;
+  border: 0 !important;
+}
+.artdeco-button--primary:hover { background: var(--lx-blue-hover) !important; }
+.artdeco-button--primary:disabled,
+.artdeco-button--primary.artdeco-button--disabled {
+  background: rgba(29, 155, 240, 0.5) !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Secondary (Follow / Connect): white outline pill, like X's Follow */
+.artdeco-button--secondary {
+  background: var(--lx-white) !important;
+  color: #0f1419 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.artdeco-button--secondary:hover { background: #d7dbdc !important; }
+.artdeco-button--muted.artdeco-button--secondary,
+.artdeco-button--secondary.artdeco-button--muted {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+  border: 1px solid #536471 !important;
+}
+/* Tertiary / icon buttons: transparent, subtle hover */
+.artdeco-button--tertiary,
+.artdeco-button--circle {
+  background: transparent !important;
+  color: var(--lx-text-2) !important;
+  border: 0 !important;
+}
+.artdeco-button--tertiary:hover,
+.artdeco-button--circle:hover {
+  background: var(--lx-bg-raised) !important;
+  color: var(--lx-text) !important;
+}
+.artdeco-button svg,
+.artdeco-button li-icon { color: currentColor !important; fill: currentColor !important; }
+/* Pill chips / filters */
+.artdeco-pill,
+.search-reusables__filter-pill-button {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+  border: 1px solid #536471 !important;
+  border-radius: 9999px !important;
+}
+.artdeco-pill--selected,
+.artdeco-pill[aria-pressed="true"],
+.search-reusables__filter-pill-button[aria-pressed="true"] {
+  background: var(--lx-text) !important;
+  color: #0f1419 !important;
+}
+
+/* 9. Inputs and composer ---------------------------------------------------- */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+textarea,
+select,
+.ql-editor,
+[contenteditable="true"] {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+  caret-color: var(--lx-blue);
+}
+.ql-editor.ql-blank::before,
+::placeholder {
+  color: var(--lx-text-2) !important;
+  font-style: normal !important;
+}
+/* "Start a post" box: X's "What is happening?!" look */
+.share-box-feed-entry__trigger,
+.share-box-feed-entry__top-bar button {
+  background: transparent !important;
+  color: var(--lx-text-2) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 20px !important;
+  font-weight: 400 !important;
+  text-align: left !important;
+}
+.share-box-feed-entry-toolbar__item,
+.share-box-feed-entry__wrapper .artdeco-button {
+  color: var(--lx-blue) !important;
+}
+.share-box-feed-entry__wrapper svg { color: var(--lx-blue) !important; fill: currentColor !important; }
+/* Comment box */
+.comments-comment-box__form,
+.comments-comment-texteditor,
+.comments-comment-box-comment__text-editor {
+  background: transparent !important;
+  border: 1px solid var(--lx-border) !important;
+  border-radius: 9999px !important;
+}
+.comments-comment-item,
+.comments-comment-entity,
+article.comments-comment-entity {
+  background: transparent !important;
+  border-top: 1px solid var(--lx-border);
+}
+.comments-comment-item__main-content,
+.comments-comment-item-content-body,
+.comments-comment-meta__description-title {
+  background: transparent !important;
+  color: var(--lx-text) !important;
+}
+.comments-post-meta__name-text,
+.comments-comment-meta__description-title { font-weight: 700 !important; }
+
+/* 10. Menus, modals, popovers -------------------------------------------------
+   X uses black surfaces with a soft white glow instead of drop shadows. */
+.artdeco-dropdown__content,
+.artdeco-dropdown__content-inner,
+.artdeco-hoverable-content,
+.artdeco-hoverable-content__content,
+.artdeco-typeahead__results-list,
+.search-global-typeahead__overlay,
+.basic-typeahead__triggered-content,
+[role="menu"],
+[role="listbox"],
+[role="tooltip"] {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+}
+.artdeco-dropdown__item:hover,
+[role="menuitem"]:hover,
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+  background: var(--lx-bg-hover) !important;
+}
+.artdeco-modal-overlay {
+  background: rgba(91, 112, 131, 0.4) !important;
+}
+.artdeco-modal,
+[role="dialog"] {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+.artdeco-modal__header,
+.artdeco-modal__content,
+.artdeco-modal__actionbar {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+}
+.artdeco-tabs,
+.artdeco-tablist {
+  background: var(--lx-bg) !important;
+  border-bottom: 1px solid var(--lx-border) !important;
+  box-shadow: none !important;
+}
+.artdeco-tab { color: var(--lx-text-2) !important; }
+.artdeco-tab.active,
+.artdeco-tab[aria-selected="true"] {
+  color: var(--lx-text) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 -4px 0 var(--lx-blue) !important;
+}
+.artdeco-toast-item {
+  background: var(--lx-blue) !important;
+  color: var(--lx-white) !important;
+  border-radius: 4px !important;
+}
+
+/* 11. Messaging overlay ----------------------------------------------------- */
+#msg-overlay,
+.msg-overlay-list-bubble,
+.msg-overlay-conversation-bubble,
+.msg-overlay-bubble-header,
+.msg-conversations-container,
+.msg-form,
+.msg-s-message-list {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text) !important;
+  border-color: var(--lx-border) !important;
+}
+.msg-overlay-list-bubble,
+.msg-overlay-conversation-bubble {
+  border: 1px solid var(--lx-border) !important;
+  border-bottom: 0 !important;
+  border-radius: 16px 16px 0 0 !important;
+  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+}
+.msg-overlay-bubble-header__title,
+.msg-s-message-group__name { color: var(--lx-text) !important; font-weight: 700 !important; }
+.msg-s-event-listitem__body {
+  color: var(--lx-text) !important;
+}
+.msg-conversation-listitem__link:hover,
+.msg-conversation-card:hover { background: var(--lx-bg-hover) !important; }
+
+/* 12. Links, icons, misc ----------------------------------------------------- */
+a { color: inherit; }
+a:hover { text-decoration-color: var(--lx-text-2); }
+.app-aware-link:not(.artdeco-button):not([class*="actor"]),
+a.link-without-visited-state {
+  color: inherit;
+}
+.feed-shared-update-v2 a[href*="/in/"]:not([class*="actor"]):not([class*="avatar"]) {
+  color: var(--lx-blue) !important;
+}
+li-icon,
+svg[data-supported-dps] {
+  color: currentColor;
+}
+hr,
+.artdeco-divider {
+  border-color: var(--lx-border) !important;
+  background: var(--lx-border) !important;
+}
+/* Left identity card (profile summary) text */
+.feed-identity-module__actor-meta,
+.profile-card-name,
+.profile-card-headline { color: var(--lx-text) !important; }
+/* Footer */
+.global-footer,
+.global-footer-compact,
+footer {
+  background: var(--lx-bg) !important;
+  color: var(--lx-text-2) !important;
+}
+.global-footer-compact a,
+footer a { color: var(--lx-text-2) !important; }
+/* Skeleton loaders: dark shimmer instead of light gray blocks */
+.feed-skeleton,
+[class*="skeleton"] {
+  background-color: var(--lx-bg-raised) !important;
+}
