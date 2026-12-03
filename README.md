@@ -8,7 +8,7 @@ A Chrome extension that gives linkedin.com an X-style layout, in dark or light. 
 
 1. Open `chrome://extensions` and turn on Developer mode.
 2. Click **Load unpacked** and choose the `extension/` folder.
-3. Open linkedin.com. The toolbar popup switches the theme on and off, and picks Dark or Light.
+3. Open linkedin.com. The toolbar popup switches the theme on and off. Appearance is Auto by default, which follows LinkedIn's own Display setting (Settings > Display > Dark mode, including "Use device settings") and updates live; Picking Dark or Light pins it and also sets LinkedIn's own Dark mode to match.
 
 ![Light mode feed](screenshots/light/feed-light.png)
 
