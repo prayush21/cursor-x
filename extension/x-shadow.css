@@ -32,6 +32,19 @@
 
 /* 0. Palette ---------------------------------------------------------------- */
 :host {
+  --lx-pill: #eff3f4;
+  --lx-pill-hover: #d7dbdc;
+  --lx-pill-text: #0f1419;
+  --lx-outline: #536471;
+  --lx-line2: #333639;
+  --lx-search: #202327;
+  --lx-card: #141414;
+  --lx-scroll: #3e4144;
+  --lx-danger-line: #67070f;
+  --lx-glass: rgba(0, 0, 0, .65);
+  --lx-pop-shadow: rgba(255, 255, 255, .2) 0 0 15px, rgba(255, 255, 255, .15) 0 0 3px 1px;
+  --lx-ink: #fff;
+  --lx-ink-on: #000;
   --lx-bg: #000000;
   --lx-bg-hover: #080808;
   --lx-bg-raised: #16181c;
@@ -74,7 +87,7 @@
   --color-text-low-emphasis: var(--lx-text-2);
   --color-text-low-emphasis-shift: var(--lx-text-2);
   --color-text-secondary: var(--lx-text-2);
-  --color-text-disabled: #3e4144;
+  --color-text-disabled: var(--lx-scroll);
   --color-icon: var(--lx-text-2);
   --color-icon-active: var(--lx-text);
   --color-icon-nav: var(--lx-text);
@@ -139,7 +152,7 @@ time {
 ::selection { background: var(--lx-blue); color: var(--lx-white); }
 
 /* Thin dark scrollbars */
-* { scrollbar-color: #3e4144 transparent; scrollbar-width: thin; }
+* { scrollbar-color: var(--lx-scroll) transparent; scrollbar-width: thin; }
 
 /* 3. Top navigation ----------------------------------------------------------
    Slimmer, black, bordered underneath. Labels become small and gray so the
@@ -147,7 +160,7 @@ time {
 #global-nav,
 .global-nav,
 header[class*="global-nav"] {
-  background: rgba(0, 0, 0, 0.85) !important;
+  background: var(--lx-glass) !important;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--lx-border) !important;
@@ -446,16 +459,16 @@ a.artdeco-button {
 /* Secondary (Follow / Connect): white outline pill, like X's Follow */
 .artdeco-button--secondary {
   background: var(--lx-white) !important;
-  color: #0f1419 !important;
+  color: var(--lx-pill-text) !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-.artdeco-button--secondary:hover { background: #d7dbdc !important; }
+.artdeco-button--secondary:hover { background: var(--lx-pill-hover) !important; }
 .artdeco-button--muted.artdeco-button--secondary,
 .artdeco-button--secondary.artdeco-button--muted {
   background: transparent !important;
   color: var(--lx-text) !important;
-  border: 1px solid #536471 !important;
+  border: 1px solid var(--lx-outline) !important;
 }
 /* Tertiary / icon buttons: transparent, subtle hover */
 .artdeco-button--tertiary,
@@ -476,14 +489,14 @@ a.artdeco-button {
 .search-reusables__filter-pill-button {
   background: transparent !important;
   color: var(--lx-text) !important;
-  border: 1px solid #536471 !important;
+  border: 1px solid var(--lx-outline) !important;
   border-radius: 9999px !important;
 }
 .artdeco-pill--selected,
 .artdeco-pill[aria-pressed="true"],
 .search-reusables__filter-pill-button[aria-pressed="true"] {
   background: var(--lx-text) !important;
-  color: #0f1419 !important;
+  color: var(--lx-pill-text) !important;
 }
 
 /* 9. Inputs and composer ---------------------------------------------------- */
@@ -559,7 +572,7 @@ article.comments-comment-entity {
   color: var(--lx-text) !important;
   border: 0 !important;
   border-radius: 16px !important;
-  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+  box-shadow: var(--lx-pop-shadow) !important;
 }
 .artdeco-dropdown__item:hover,
 [role="menuitem"]:hover,
@@ -620,7 +633,7 @@ article.comments-comment-entity {
   border: 1px solid var(--lx-border) !important;
   border-bottom: 0 !important;
   border-radius: 16px 16px 0 0 !important;
-  box-shadow: rgba(255, 255, 255, 0.2) 0 0 15px, rgba(255, 255, 255, 0.15) 0 0 3px 1px !important;
+  box-shadow: var(--lx-pop-shadow) !important;
 }
 .msg-overlay-bubble-header__title,
 .msg-s-message-group__name { color: var(--lx-text) !important; font-weight: 700 !important; }

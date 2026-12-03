@@ -1,0 +1,28 @@
+/* Appended inside LinkedIn's shadow root in light mode. */
+:host{color-scheme:light}
+:host {
+  --lx-bg: #ffffff;
+  --lx-bg-hover: #f7f7f7;
+  --lx-bg-raised: #f7f9f9;
+  --lx-bg-raised-hover: #eff3f4;
+  --lx-raised: #f7f9f9;
+  --lx-text: #0f1419;
+  --lx-text-2: #536471;
+  --lx-border: #eff3f4;
+  --lx-hover: rgba(15, 20, 25, 0.1);
+  --lx-row-hover: rgba(0, 0, 0, 0.03);
+  --lx-pill: #0f1419;
+  --lx-pill-hover: #272c30;
+  --lx-pill-text: #ffffff;
+  --lx-outline: #cfd9de;
+  --lx-line2: #cfd9de;
+  --lx-search: #eff3f4;
+  --lx-card: #ffffff;
+  --lx-scroll: #cfd9de;
+  --lx-danger-line: #fdc9ce;
+  --lx-glass: rgba(255, 255, 255, .85);
+  --lx-pop-shadow: rgba(101, 119, 134, .2) 0 0 15px, rgba(101, 119, 134, .15) 0 0 3px 1px;
+  --lx-ink: #0f1419;
+  --lx-ink-on: #ffffff;
+  color-scheme: light;
+}

@@ -29,6 +29,13 @@
   }
   input:checked + .slider { background: #1d9bf0; }
   input:checked + .slider::before { transform: translateX(20px); }
+  .row + .row { margin-top: 14px; }
+  .seg { display: flex; background: #16181c; border-radius: 9999px; padding: 3px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; color: #e7e9ea; font: 700 13px/1 inherit; font-family: inherit;
+    padding: 7px 12px; border-radius: 9999px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: #eff3f4; color: #0f1419; }
 </style>
 </head>
 <body>
@@ -41,6 +48,13 @@
         <input type="checkbox" id="toggle">
         <span class="slider"></span>
       </label>
+    </div>
+    <div class="row">
+      <span>Appearance</span>
+      <div class="seg" role="group" aria-label="Appearance">
+        <button type="button" data-mode="dark">Dark</button>
+        <button type="button" data-mode="light">Light</button>
+      </div>
     </div>
   </div>
   <script src="popup.js"></script>
