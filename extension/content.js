@@ -1017,12 +1017,29 @@
     chrome.storage.local.set({ liScheme: s });
     resolve();
   }
+  // Picking Dark or Light in the popup also sets LinkedIn's own Dark mode preference
+  // (Settings > Display > Dark mode: Always on / Always off). LinkedIn keeps that per device in
+  // the li_theme cookie (dark | light | system), written by its settings page with no server
+  // call, so this writes the same cookie the same way. Auto, or the theme switched off, leaves
+  // LinkedIn's choice alone.
+  function syncLinkedIn() {
+    if (!TOP || !enabled || (userMode !== "dark" && userMode !== "light") || location.hostname !== "www.linkedin.com") return;
+    if (new RegExp("(?:^|; )li_theme=" + userMode + "(?:;|$)").test(document.cookie)) return;
+    const tail = "; path=/; domain=www.linkedin.com; expires=" + new Date(Date.now() + 180 * 864e5).toUTCString() + "; secure";
+    document.cookie = "li_theme=" + userMode + tail;
+    document.cookie = "li_theme_set=user" + tail;
+    // LinkedIn's page keeps its old scheme until reload; record the new choice for Auto and the popup.
+    liScheme = userMode;
+    try { localStorage.setItem("lxLiScheme", userMode); } catch (_) {}
+    chrome.storage.local.set({ liScheme: userMode });
+  }
   // The last resolved mode is cached locally so a light page doesn't flash dark before storage answers.
   try { if (localStorage.getItem("lxMode") === "light") setMode("light"); } catch (_) {}
-  chrome.storage.sync.get({ enabled: true, mode: "auto" }, (v) => { userMode = v.mode; ready = true; resolve(); apply(v.enabled); });
+  chrome.storage.sync.get({ enabled: true, mode: "auto" }, (v) => { userMode = v.mode; ready = true; resolve(); apply(v.enabled); syncLinkedIn(); });
   chrome.storage.onChanged.addListener((c, a) => {
+    if (a === "sync" && c.enabled) apply(c.enabled.newValue); // first: a sync while off must not touch LinkedIn
     if (a === "sync" && c.mode) { userMode = c.mode.newValue || "auto"; resolve(); }
-    if (a === "sync" && c.enabled) apply(c.enabled.newValue);
+    if (a === "sync" && (c.mode || c.enabled)) syncLinkedIn();
     if (a === "local" && c.liScheme && !TOP && c.liScheme.newValue !== liScheme) { liScheme = c.liScheme.newValue; resolve(); }
   });
   if (TOP) {
