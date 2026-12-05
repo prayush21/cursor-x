@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the Chrome Web Store package for Cursor X.
+"""Builds the Chrome Web Store package for Cursor Scroll.
 
-  python3 scripts/build_dist.py 3.1.0
+  python3 scripts/build_dist.py 3.2.0
 
-Copies extension/ to dist/cursor-x/, removes the dev-only test hooks (dev-reload.js,
+Copies extension/ to dist/cursor-scroll/, removes the dev-only test hooks (dev-reload.js,
 dev-measure.js and the DEV block in background.js), tightens the manifest, and zips the
-result to cursor-x-<version>.zip in the project folder."""
+result to cursor-scroll-<version>.zip in the project folder."""
 import json, os, re, shutil, sys, zipfile
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 version = sys.argv[1] if len(sys.argv) > 1 else None
-src, out = os.path.join(root, "extension"), os.path.join(root, "dist", "cursor-x")
+src, out = os.path.join(root, "extension"), os.path.join(root, "dist", "cursor-scroll")
 SHIP = ["manifest.json", "background.js", "content.js", "popup.html", "popup.js",
         "x-theme.css", "x-legacy.css", "x-icons.css", "x-shadow.css", "x-shadow-light.css",
         "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png"]
@@ -42,7 +42,7 @@ for f in os.listdir(out):
 txt = open(os.path.join(out, "content.js")).read() + bg
 assert "lxDev" not in txt, "dev hook left in the build"
 
-zpath = os.path.join(root, f"cursor-x-{m['version']}.zip")
+zpath = os.path.join(root, f"cursor-scroll-{m['version']}.zip")
 if os.path.exists(zpath): os.remove(zpath)
 with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
     for f in SHIP:

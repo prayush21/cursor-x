@@ -12,6 +12,8 @@
   h1 { font-size: 17px; font-weight: 800; margin: 0 0 4px; }
   p { font-size: 13px; color: #71767b; margin: 0 0 16px; line-height: 1.4; }
   p.note { font-size: 11px; margin-top: -10px; }
+  #autoNote { margin: 8px 0 0; text-align: right; }
+  #autoNote:empty { display: none; }
   .row {
     display: flex; align-items: center; justify-content: space-between;
     border-top: 1px solid #2f3336; padding-top: 14px;
@@ -33,15 +35,15 @@
   .seg { display: flex; background: #16181c; border-radius: 9999px; padding: 3px; gap: 2px; }
   .seg button {
     border: 0; background: transparent; color: #e7e9ea; font: 700 13px/1 inherit; font-family: inherit;
-    padding: 7px 12px; border-radius: 9999px; cursor: pointer;
+    padding: 7px 10px; border-radius: 9999px; cursor: pointer;
   }
   .seg button[aria-pressed="true"] { background: #eff3f4; color: #0f1419; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Cursor X</h1>
-    <p>Gives linkedin.com an X-style dark layout. Changes apply instantly to open tabs.</p><p class="note">Not affiliated with LinkedIn, X or xAI.</p>
+    <h1>Cursor Scroll</h1>
+    <p>Gives linkedin.com an X-style layout, dark or light. Changes apply instantly to open tabs.</p><p class="note">Not affiliated with LinkedIn, X or xAI.</p>
     <div class="row">
       <span id="label">Theme on</span>
       <label class="switch">
@@ -52,10 +54,12 @@
     <div class="row">
       <span>Appearance</span>
       <div class="seg" role="group" aria-label="Appearance">
+        <button type="button" data-mode="auto" title="Match LinkedIn's Display setting">Auto</button>
         <button type="button" data-mode="dark">Dark</button>
         <button type="button" data-mode="light">Light</button>
       </div>
     </div>
+    <p class="note" id="autoNote"></p>
   </div>
   <script src="popup.js"></script>
 </body>

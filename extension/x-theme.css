@@ -1530,8 +1530,8 @@ html:not(.lx-on) .lx-me, html:not(.lx-on) .lx-me-dots { display: none !important
   html.lx-on :is(a, button):not([data-lx-act]) svg[id^="paper-plane"] { display: none !important; }
 }
 
-/* 31. "Cursor X" wordmark in the rail: "Cursor" in white, then X in a white rounded box
-   (black letter), like LinkedIn's own boxed logo. The icon-only rail shows just the box. */
+/* 31. "Cursor Scroll" wordmark in the rail: "Cursor" in white, then "Scroll" in a white rounded
+   box (black letters), like LinkedIn's own boxed logo. The icon-only rail shows a boxed "S". */
 @layer lx-important {
   html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::before {
     content: "Cursor" !important; display: block !important; color: var(--lx-text) !important; white-space: nowrap !important;
@@ -1539,13 +1539,13 @@ html:not(.lx-on) .lx-me, html:not(.lx-on) .lx-me-dots { display: none !important
     letter-spacing: -0.03em !important; margin-right: 3px !important;
   }
   html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::after {
-    content: "X" !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    width: 24px !important; height: 24px !important; border-radius: 5px !important; background: var(--lx-ink) !important; color: var(--lx-ink-on) !important;
-    font: 900 18px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; letter-spacing: 0 !important;
+    content: "Scroll" !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    width: auto !important; height: 24px !important; padding: 0 5px !important; border-radius: 5px !important; background: var(--lx-ink) !important; color: var(--lx-ink-on) !important;
+    font: 800 19px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important; letter-spacing: -0.03em !important; white-space: nowrap !important;
   }
   @media (max-width: 1264px) {
     html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::before { display: none !important; }
-    html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::after { width: 30px !important; height: 30px !important; font-size: 22px !important; border-radius: 6px !important; }
+    html.lx-on [data-testid="primary-nav"] [role="button"]:has(svg[id^="linkedin-bug"])::after { content: "S" !important; width: 30px !important; height: 30px !important; padding: 0 !important; font-size: 22px !important; font-weight: 900 !important; letter-spacing: 0 !important; border-radius: 6px !important; }
   }
 }
 

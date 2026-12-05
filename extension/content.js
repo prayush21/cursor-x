@@ -1,4 +1,4 @@
-// Cursor X: runtime engine.
+// Cursor Scroll: runtime engine.
 //
 // LinkedIn's 2026 web app uses hashed atomic class names (e.g. "hcbjwg") and
 // hashed CSS variables whose values are light-dark() pairs. Class names are
@@ -463,7 +463,7 @@
   // its Save / Unsave item.
   function ensureBookmark(card) {
     const bar = card.querySelector("[data-lx-bar]");
-    if (!bar || bar.querySelector(".lx-bookmark")) return;
+    if (!hydrated || !bar || bar.querySelector(".lx-bookmark")) return;
     if (!card.querySelector('button[aria-label^="Open control menu"]')) return;
     const b = document.createElement("button");
     b.type = "button";
@@ -677,6 +677,22 @@
   const xIcon = (key, size) =>
     `<svg class="lx-nav-icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="${X_PATH[key]}"/></svg>`;
 
+  // The clone's model item can carry a count badge (e.g. Network "1"): its leaf span holds a
+  // number and sits before the label. Keep the label span, drop badge leaves.
+  function setNavLabel(root, label) {
+    const texts = [...root.querySelectorAll("span")].filter((s) => s.childElementCount === 0 && (s.textContent || "").trim());
+    const isCount = (s) => /^\d+\+?$/.test(s.textContent.trim());
+    const keep = texts.filter((s) => !isCount(s)).pop() || texts.pop();
+    texts.forEach((s) => { if (s === keep) s.textContent = label; else if (isCount(s)) s.remove(); else s.textContent = ""; });
+  }
+
+  // Drop the model's count badge from a clone. On older pages the badge wrapper also holds
+  // the icon, so only remove badge nodes that do not contain it. Clones must not repeat ids.
+  function dropBadges(li, a) {
+    li.querySelectorAll('[class*="badge" i], [aria-label*="notification" i]').forEach((n) => n !== a && !n.querySelector("svg") && n.remove());
+    li.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  }
+
   function ensureNavExtras() {
     // new app: [data-testid=primary-nav]; older pages (Saved items, Games...): #global-nav
     const nav = document.querySelector('[data-testid="primary-nav"]') || document.querySelector("#global-nav");
@@ -709,9 +725,8 @@
         a.removeAttribute("aria-current");
         const svg = li.querySelector("svg");
         if (svg) svg.outerHTML = xIcon(key, 26);
-        const texts = [...li.querySelectorAll("span")].filter((s) => s.childElementCount === 0 && (s.textContent || "").trim());
-        texts.forEach((s, i) => { s.textContent = i === 0 ? label : ""; });
-        li.querySelectorAll('[class*="badge" i], [aria-label*="notification" i]').forEach((n) => n !== a && n.remove());
+        setNavLabel(li, label);
+        dropBadges(li, a);
       }
       const on = re.test(here);
       const a = li.querySelector("a");
@@ -797,8 +812,8 @@
       a.replaceWith(btn);
       const svg = btn.querySelector("svg");
       if (svg) svg.outerHTML = xIcon("more", 26);
-      const texts = [...btn.querySelectorAll("span")].filter((s) => s.childElementCount === 0 && (s.textContent || "").trim());
-      texts.forEach((s, i) => { s.textContent = i === 0 ? "More" : ""; });
+      setNavLabel(btn, "More");
+      dropBadges(li, btn);
       btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleMoreMenu(btn); });
     }
     li._lxBusiness = business;
@@ -900,6 +915,15 @@
 
   // PERF: roots = changed subtrees (null = whole page). Page-wide helpers run
   // once per batch instead of once per added node.
+  // Server-rendered pages (profile, post details...) are hydrated by React after load.
+  // Nodes we add inside its tree before then make hydration fail (React error #418) and
+  // React re-renders the page from scratch. So elements we insert wait until the page has
+  // loaded and gone idle; tagging (attributes only) starts at once.
+  let hydrated = document.readyState === "complete";
+  const markHydrated = () => { if (!hydrated) { hydrated = true; tagAll(); } };
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
+  if (!hydrated) window.addEventListener("load", () => idle(() => idle(markHydrated)));
+
   function tagAll(roots) {
     if (!enabled || !document.body) return;
     const scopes = roots || [document];
@@ -908,8 +932,7 @@
     tagTabs();
     tagChips();
     tagComposer();
-    ensureNavExtras();
-    ensurePostButton();
+    if (hydrated) { ensureNavExtras(); ensurePostButton(); }
     syncSavedFromMenu();
     stickAside();
     scopes.forEach(tagButtons);
@@ -981,17 +1004,85 @@
   }
 
   apply(true); // default on, before first paint (avoids a white flash)
-  // The last mode is cached locally so a light page doesn't flash dark before storage answers.
+
+  /* ------------------------------------------------- follow LinkedIn's theme */
+  // "mode" in storage is "auto" (default: follow LinkedIn's Settings > Display > Dark mode),
+  // "dark" or "light". LinkedIn marks its resolved choice ("Device settings" already resolved
+  // against the OS) on <body data-color-scheme> in the new app and with
+  // html.theme--dark / theme--mercado-dark on legacy (Ember) pages. Only the page reads it; the Messaging
+  // iframe and the popup get it from storage.local "liScheme".
+  const TOP = window.top === window;
+  let userMode = "auto";
+  let ready = false; // storage answered: until then the cached lxMode stands
+  let liScheme = null;
+  try { liScheme = localStorage.getItem("lxLiScheme"); } catch (_) {}
+  const osScheme = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  function readLinkedIn() {
+    const v = document.body && document.body.getAttribute("data-color-scheme");
+    if (v === "dark" || v === "light") return v;
+    const c = ROOT.classList;
+    if (c.contains("theme--mercado-dark") || c.contains("theme--dark")) return "dark";
+    if (c.contains("theme--mercado-light") || c.contains("theme--light")) return "light";
+    if (c.contains("artdeco") && document.body) return "light"; // legacy page with no dark class
+    return null;
+  }
+  function resolve() {
+    if (!ready) return;
+    const eff = userMode === "light" || userMode === "dark" ? userMode : liScheme || osScheme();
+    setMode(eff);
+    try { localStorage.setItem("lxMode", eff); } catch (_) {}
+  }
+  function detect() {
+    const s = readLinkedIn();
+    if (!s || s === liScheme) return;
+    liScheme = s;
+    try { localStorage.setItem("lxLiScheme", s); } catch (_) {}
+    chrome.storage.local.set({ liScheme: s });
+    resolve();
+  }
+  // Picking Dark or Light in the popup also sets LinkedIn's own Dark mode preference
+  // (Settings > Display > Dark mode: Always on / Always off). LinkedIn keeps that per device in
+  // the li_theme cookie (dark | light | system), written by its settings page with no server
+  // call, so this writes the same cookie the same way. Auto, or the theme switched off, leaves
+  // LinkedIn's choice alone.
+  function syncLinkedIn() {
+    if (!TOP || !enabled || (userMode !== "dark" && userMode !== "light") || location.hostname !== "www.linkedin.com") return;
+    if (new RegExp("(?:^|; )li_theme=" + userMode + "(?:;|$)").test(document.cookie)) return;
+    const tail = "; path=/; domain=www.linkedin.com; expires=" + new Date(Date.now() + 180 * 864e5).toUTCString() + "; secure";
+    document.cookie = "li_theme=" + userMode + tail;
+    document.cookie = "li_theme_set=user" + tail;
+    // LinkedIn's page keeps its old scheme until reload; record the new choice for Auto and the popup.
+    liScheme = userMode;
+    try { localStorage.setItem("lxLiScheme", userMode); } catch (_) {}
+    chrome.storage.local.set({ liScheme: userMode });
+  }
+  // The last resolved mode is cached locally so a light page doesn't flash dark before storage answers.
   try { if (localStorage.getItem("lxMode") === "light") setMode("light"); } catch (_) {}
-  chrome.storage.sync.get({ enabled: true, mode: "dark" }, (v) => { setMode(v.mode); apply(v.enabled); });
+  chrome.storage.sync.get({ enabled: true, mode: "auto" }, (v) => { userMode = v.mode; ready = true; resolve(); apply(v.enabled); syncLinkedIn(); });
   chrome.storage.onChanged.addListener((c, a) => {
-    if (a !== "sync") return;
-    if (c.mode) setMode(c.mode.newValue);
-    if (c.enabled) apply(c.enabled.newValue);
+    if (a === "sync" && c.enabled) apply(c.enabled.newValue); // first: a sync while off must not touch LinkedIn
+    if (a === "sync" && c.mode) { userMode = c.mode.newValue || "auto"; resolve(); }
+    if (a === "sync" && (c.mode || c.enabled)) syncLinkedIn();
+    if (a === "local" && c.liScheme && !TOP && c.liScheme.newValue !== liScheme) { liScheme = c.liScheme.newValue; resolve(); }
   });
-  const rememberMode = (m) => { try { localStorage.setItem("lxMode", m); } catch (_) {} };
-  chrome.storage.onChanged.addListener((c, a) => { if (a === "sync" && c.mode) rememberMode(c.mode.newValue); });
-  chrome.storage.sync.get({ mode: "dark" }, (v) => rememberMode(v.mode));
+  if (TOP) {
+    const watchBody = new MutationObserver(detect);
+    let watched = null;
+    const hookBody = () => {
+      if (document.body && document.body !== watched) {
+        watched = document.body;
+        watchBody.observe(watched, { attributes: true, attributeFilter: ["data-color-scheme"] });
+      }
+      detect();
+    };
+    new MutationObserver(hookBody).observe(ROOT, { attributes: true, attributeFilter: ["class"], childList: true });
+    hookBody();
+    document.addEventListener("DOMContentLoaded", hookBody);
+    // "Device settings": LinkedIn re-resolves when the OS flips; look again once it has.
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(() => { detect(); resolve(); }, 300));
+  } else {
+    chrome.storage.local.get({ liScheme: null }, (v) => { if (v.liScheme && v.liScheme !== liScheme) { liScheme = v.liScheme; resolve(); } });
+  }
 
   // LinkedIn is a single-page app: keep tagging as it renders new content.
   let queued = false;
@@ -1169,6 +1260,6 @@
   let rz = 0;
   window.addEventListener("resize", () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { if (enabled) { ensurePostButton(); stickAside(); } }, 150);
+    rz = setTimeout(() => { if (enabled) { if (hydrated) ensurePostButton(); stickAside(); } }, 150);
   });
 })();

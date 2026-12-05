@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Cursor X",
-  "version": "3.1.0",
-  "description": "Restyles LinkedIn with an X-style dark layout: X-style feed, rail and icons. Visual only. Not affiliated with LinkedIn, X or xAI.",
+  "name": "Cursor Scroll",
+  "short_name": "Cursor Scroll",
+  "version": "3.2.0",
+  "description": "Gives LinkedIn an X-style layout, dark or light: feed, left rail and icons. Visual only. Not affiliated with LinkedIn, X or xAI.",
   "permissions": [
     "storage"
   ],
@@ -13,7 +14,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Cursor X",
+    "default_title": "Cursor Scroll",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
